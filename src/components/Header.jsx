@@ -1,13 +1,15 @@
-function Header() {
-    return (
-        <header>
-            <h1>Three-Card Arcana</h1>
+import { APP_NAME } from "../constants/tarot";
 
-            <p>
-                Discover the wisdom of your past, present, and future through tarot.
-            </p>
-        </header>
-    )
+function Header() {
+  return (
+    <header>
+      <h1>{APP_NAME}</h1>
+
+      <p>
+        Discover the wisdom of your past, present, and future through tarot.
+      </p>
+    </header>
+  );
 }
 
-export default Header
+export default Header;
