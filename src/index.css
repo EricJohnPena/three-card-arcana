@@ -1,13 +1,53 @@
-* {
-  box-sizing: border-box;
+@import "tailwindcss";
+
+@theme {
+  /* Color palette */
+  --color-midnight: #0b0a14;
+  --color-arcana: #171326;
+  --color-twilight: #241d35;
+  --color-mystic: #7c5cfc;
+  --color-gold: #d4af77;
+  --color-moonlight: #f5f0e8;
+  --color-muted: #a39ab5;
+  --color-arcane-border: #3b314d;
+
+  /* Typography */
+  --font-display: "Cinzel", Georgia, serif;
+  --font-body: "Inter", Arial, sans-serif;
+
+  /* Custom shadows */
+  --shadow-card: 0 8px 30px rgb(0 0 0 / 25%);
+  --shadow-glow: 0 0 24px rgb(212 175 119 / 15%);
 }
 
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-}
+@layer base {
+  html {
+    color-scheme: dark;
+  }
 
-button {
-  font: inherit;
-  cursor: pointer;
+  body {
+    @apply min-h-screen bg-midnight font-body text-moonlight antialiased;
+  }
+
+  #root {
+    @apply min-h-screen;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+
+  button:not(:disabled) {
+    @apply cursor-pointer;
+  }
+
+  button:disabled {
+    @apply cursor-not-allowed;
+  }
+
+  ::selection {
+    @apply bg-gold text-midnight;
+  }
 }
