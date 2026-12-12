@@ -2,7 +2,7 @@ import TarotCard from "./TarotCard";
 import TarotCardBack from "./TarotCardBack";
 import { READING_POSITIONS } from "../constants/tarot";
 
-function TarotSpread({ cards }) {
+function TarotSpread({ cards = [] }) {
   const hasReading = cards.length > 0;
 
   if (!hasReading) {
@@ -23,6 +23,7 @@ function TarotSpread({ cards }) {
           name={card.name}
           position={READING_POSITIONS[index]}
           meaning={card.meaning}
+          orientation={card.orientation}
         />
       ))}
     </div>

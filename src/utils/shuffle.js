@@ -1,14 +1,11 @@
-export function shuffleArray(array) {
-  const shuffledArray = [...array];
+export function shuffleDeck(deck, random = Math.random) {
+  const shuffled = [...deck];
 
-  for (let i = shuffledArray.length - 1; i > 0; i--) {
-    const randomIndex = Math.floor(Math.random() * (i + 1));
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
 
-    const temporaryItem = shuffledArray[i];
-
-    shuffledArray[i] = shuffledArray[randomIndex];
-    shuffledArray[randomIndex] = temporaryItem;
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
 
-  return shuffledArray;
+  return shuffled;
 }

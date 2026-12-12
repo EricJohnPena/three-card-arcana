@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
 import { getTarotCards } from "../services/tarotService";
-import { shuffleArray } from "../utils/shuffle";
-import { TAROT_DECK_SIZE } from "../constants/tarot";
+import { drawTarotCards } from "../utils/drawTarotCards";
+import { TAROT_DECK_SIZE, READING_CARD_COUNT } from "../constants/tarot";
 
 export function useTarotReading() {
   const [deck, setDeck] = useState([]);
@@ -44,7 +44,7 @@ export function useTarotReading() {
     };
   }, [retryCount]);
 
-  const hasReading = drawnCards.length === 3;
+  const hasReading = drawnCards.length === READING_CARD_COUNT;
 
   const canDraw = !isLoading && !error && deck.length === TAROT_DECK_SIZE;
 
@@ -53,9 +53,9 @@ export function useTarotReading() {
       return;
     }
 
-    const shuffledCards = shuffleArray([...deck]);
+    const reading = drawTarotCards(deck);
 
-    setDrawnCards(shuffledCards.slice(0, 3));
+    setDrawnCards(reading);
   }
 
   function resetReading() {

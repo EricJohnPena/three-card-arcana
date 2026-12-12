@@ -1,4 +1,6 @@
-function TarotCard({ name, position, meaning }) {
+function TarotCard({ name, position, meaning, orientation }) {
+  const isReversed = orientation === "reversed";
+
   return (
     <article
       className="
@@ -19,6 +21,16 @@ function TarotCard({ name, position, meaning }) {
       </span>
 
       <h3 className="font-display text-xl font-semibold text-gold">{name}</h3>
+
+      <span
+        className={`inline-flex rounded-full border px-3 py-1 text-xs font-medium ${
+          isReversed
+            ? "border-purple-400/30 bg-purple-400/10 text-purple-300"
+            : "border-gold/30 bg-gold/10 text-gold"
+        }`}
+      >
+        {isReversed ? "Reversed" : "Upright"}
+      </span>
 
       <p className="mt-4 text-sm leading-relaxed text-muted">{meaning}</p>
     </article>
