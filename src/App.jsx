@@ -1,7 +1,14 @@
 import { useEffect } from "react";
-import Header from "./components/Header";
-import TarotSpread from "./components/TarotSpread";
-import ReadingControls from "./components/ReadingControls";
+
+import Navbar from "./components/layout/Navbar";
+import Footer from "./components/layout/Footer";
+
+import Hero from "./components/sections/Hero";
+import ReadingSection from "./components/sections/ReadingSection";
+import AboutSection from "./components/sections/AboutSection";
+
+import SectionDivider from "./components/common/SectionDivider";
+
 import { useTarotReading } from "./hooks/useTarotReading";
 import { APP_NAME } from "./constants/tarot";
 
@@ -13,19 +20,33 @@ function App() {
   }, [hasReading]);
 
   return (
-    <main className="min-h-screen px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-      <div className="mx-auto max-w-6xl">
-        <Header />
+    <div className="flex min-h-screen flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-60 focus:rounded-md focus:bg-gold focus:px-4 focus:py-2 focus:text-midnight"
+      >
+        Skip to main content
+      </a>
 
-        <TarotSpread cards={drawnCards} />
+      <Navbar />
 
-        <ReadingControls
+      <main id="main-content" tabIndex={-1} className="flex-1">
+        <Hero />
+
+        <SectionDivider />
+
+        <ReadingSection
+          drawnCards={drawnCards}
           hasReading={hasReading}
           onDraw={drawCards}
           onReset={resetReading}
         />
-      </div>
-    </main>
+
+        <AboutSection />
+      </main>
+
+      <Footer />
+    </div>
   );
 }
 

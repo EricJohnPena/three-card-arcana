@@ -1,46 +1,24 @@
+import { Sparkles, RotateCcw } from "lucide-react";
+import Button from "./common/Button";
+
 function ReadingControls({ hasReading, onDraw, onReset }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-      <button
-        type="button"
-        onClick={onDraw}
-        className="
-          w-full rounded-lg bg-gold px-8 py-3
-          text-sm font-semibold text-midnight
-          transition duration-200
-          hover:bg-gold/90 hover:shadow-glow
-          active:scale-95
-          focus-visible:outline-2
-          focus-visible:outline-offset-4
-          focus-visible:outline-gold
-          motion-reduce:transition-none
-          motion-reduce:transform-none
-          sm:w-auto
-        "
-      >
-        {hasReading ? "Draw Again" : "Draw Your Cards"}
-      </button>
+    <div className="mx-auto flex max-w-md flex-col items-center justify-center gap-4 sm:max-w-none sm:flex-row">
+      <Button onClick={onDraw} className="w-full sm:w-auto">
+        <Sparkles size={18} aria-hidden="true" />
 
-      <button
-        type="button"
+        {hasReading ? "Draw Again" : "Draw Your Cards"}
+      </Button>
+
+      <Button
+        variant="secondary"
         onClick={onReset}
         disabled={!hasReading}
-        className="
-          w-full rounded-lg border border-arcane-border
-          px-8 py-3 text-sm font-medium text-moonlight
-          transition-colors duration-200
-          enabled:hover:border-gold/50
-          enabled:hover:bg-twilight
-          disabled:opacity-40
-          focus-visible:outline-2
-          focus-visible:outline-offset-4
-          focus-visible:outline-gold
-          motion-reduce:transition-none
-          sm:w-auto
-        "
+        className="w-full sm:w-auto"
       >
+        <RotateCcw size={16} aria-hidden="true" />
         Reset Reading
-      </button>
+      </Button>
     </div>
   );
 }

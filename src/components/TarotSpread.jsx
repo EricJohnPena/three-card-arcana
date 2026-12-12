@@ -1,28 +1,22 @@
 import TarotCard from "./TarotCard";
+import TarotCardBack from "./TarotCardBack";
 import { READING_POSITIONS } from "../constants/tarot";
 
 function TarotSpread({ cards }) {
-  if (cards.length === 0) {
+  const hasReading = cards.length > 0;
+
+  if (!hasReading) {
     return (
-      <div className="mx-auto mb-10 max-w-xl rounded-2xl border border-arcane-border bg-arcana px-6 py-12 text-center">
-        <span aria-hidden="true" className="mb-4 block text-4xl text-gold">
-          ✧
-        </span>
-
-        <h2 className="text-xl font-semibold text-gold">Your reading awaits</h2>
-
-        <p className="mt-3 text-sm leading-relaxed text-muted">
-          Draw three cards to begin your reading.
-        </p>
+      <div className="mx-auto mb-10 grid max-w-2xl grid-cols-3 gap-3 sm:gap-6">
+        {READING_POSITIONS.map((position) => (
+          <TarotCardBack key={position} position={position} />
+        ))}
       </div>
     );
   }
 
   return (
-    <section
-      aria-label="Your tarot reading"
-      className="mx-auto mb-10 grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-3"
-    >
+    <div className="mx-auto mb-10 grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-3">
       {cards.map((card, index) => (
         <TarotCard
           key={card.id}
@@ -31,7 +25,7 @@ function TarotSpread({ cards }) {
           meaning={card.meaning}
         />
       ))}
-    </section>
+    </div>
   );
 }
 
