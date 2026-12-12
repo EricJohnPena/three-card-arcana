@@ -1,8 +1,19 @@
 import SectionHeading from "../common/SectionHeading";
+import ReadingStatus from "../common/ReadingStatus";
 import TarotSpread from "../TarotSpread";
 import ReadingControls from "../ReadingControls";
 
-function ReadingSection({ drawnCards, hasReading, onDraw, onReset }) {
+function ReadingSection({
+  drawnCards,
+  hasReading,
+  isLoading,
+  error,
+  deckSize,
+  canDraw,
+  onDraw,
+  onReset,
+  onRetry,
+}) {
   return (
     <section
       id="reading"
@@ -16,18 +27,32 @@ function ReadingSection({ drawnCards, hasReading, onDraw, onReset }) {
         description="Take a moment to reflect on your journey, then draw your cards."
       />
 
+      <ReadingStatus
+        isLoading={isLoading}
+        error={error}
+        deckSize={deckSize}
+        onRetry={onRetry}
+      />
+
       <p role="status" className="sr-only">
         {hasReading
           ? `Your reading is ready. ${drawnCards
               .map((card) => card.name)
               .join(", ")}.`
-          : "Ready to draw three tarot cards."}
+          : ""}
       </p>
 
-      <TarotSpread cards={drawnCards} />
+      <div
+        aria-busy={isLoading}
+        className={isLoading || error ? "opacity-50" : "opacity-100"}
+      >
+        <TarotSpread cards={drawnCards} />
+      </div>
 
       <ReadingControls
         hasReading={hasReading}
+        canDraw={canDraw}
+        isLoading={isLoading}
         onDraw={onDraw}
         onReset={onReset}
       />

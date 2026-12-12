@@ -13,7 +13,17 @@ import { useTarotReading } from "./hooks/useTarotReading";
 import { APP_NAME } from "./constants/tarot";
 
 function App() {
-  const { drawnCards, hasReading, drawCards, resetReading } = useTarotReading();
+  const {
+    drawnCards,
+    hasReading,
+    isLoading,
+    error,
+    deckSize,
+    canDraw,
+    drawCards,
+    resetReading,
+    retryLoading,
+  } = useTarotReading();
 
   useEffect(() => {
     document.title = hasReading ? `Your Reading | ${APP_NAME}` : APP_NAME;
@@ -38,8 +48,13 @@ function App() {
         <ReadingSection
           drawnCards={drawnCards}
           hasReading={hasReading}
+          isLoading={isLoading}
+          error={error}
+          deckSize={deckSize}
+          canDraw={canDraw}
           onDraw={drawCards}
           onReset={resetReading}
+          onRetry={retryLoading}
         />
 
         <AboutSection />
