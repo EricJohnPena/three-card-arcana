@@ -3,18 +3,32 @@ import { useEffect, useState } from "react";
 import { getTarotCards } from "../services/tarotService";
 import { drawTarotCards } from "../utils/drawTarotCards";
 import { TAROT_DECK_SIZE, READING_CARD_COUNT } from "../constants/tarot";
-
 import { generateReading } from "../utils/generateReading";
 
+import { useTarotContext } from "./useTarotContext";
+import { TAROT_ACTIONS } from "../reducers/tarotReducer";
+import { createHistoryEntry } from "../utils/createHistoryEntry";
+
 export function useTarotReading() {
+  // Local API-related state
   const [deck, setDeck] = useState([]);
-  const [drawnCards, setDrawnCards] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [retryCount, setRetryCount] = useState(0);
-  const [readingVersion, setReadingVersion] = useState(0);
+
+  // Global reading state
+  const { state, dispatch } = useTarotContext();
+
+  const { drawnCards, readingVersion, preferences } = state;
+
+  // Derived values
   const reading = generateReading(drawnCards);
 
+  const hasReading = drawnCards.length === READING_CARD_COUNT;
+
+  const canDraw = !isLoading && !error && deck.length === TAROT_DECK_SIZE;
+
+  // Load tarot deck
   useEffect(() => {
     const controller = new AbortController();
 
@@ -48,29 +62,42 @@ export function useTarotReading() {
     };
   }, [retryCount]);
 
-  const hasReading = drawnCards.length === READING_CARD_COUNT;
-
-  const canDraw = !isLoading && !error && deck.length === TAROT_DECK_SIZE;
-
+  // Draw a new tarot reading
   function drawCards() {
     if (!canDraw) {
       return;
     }
 
-    const reading = drawTarotCards(deck);
+    const selectedCards = drawTarotCards(deck, {
+      allowReversed: preferences.allowReversed,
+    });
 
-    setDrawnCards(reading);
+    // Validate the selected cards
+    if (!generateReading(selectedCards)) {
+      return;
+    }
 
-    setReadingVersion((previous) => previous + 1);
+    // Create a history entry
+    const entry = createHistoryEntry(selectedCards);
+
+    // Update global reading state
+    dispatch({
+      type: TAROT_ACTIONS.DRAW_READING,
+      payload: entry,
+    });
   }
 
+  // Reset the active reading
   function resetReading() {
-    setDrawnCards([]);
+    dispatch({
+      type: TAROT_ACTIONS.RESET_READING,
+    });
   }
 
+  // Retry loading the tarot deck
   function retryLoading() {
     setDeck([]);
-    setDrawnCards([]);
+    resetReading();
     setError(null);
     setIsLoading(true);
 

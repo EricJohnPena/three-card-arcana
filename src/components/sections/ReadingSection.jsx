@@ -3,6 +3,8 @@ import ReadingStatus from "../common/ReadingStatus";
 import TarotSpread from "../TarotSpread";
 import ReadingControls from "../ReadingControls";
 import ReadingResult from "../ReadingResult";
+import ReadingPreferences from "../ReadingPreferences";
+import ReadingHistory from "../ReadingHistory";
 
 function ReadingSection({
   drawnCards,
@@ -60,6 +62,10 @@ function ReadingSection({
         onReset={onReset}
       />
       {hasReading && reading && <ReadingResult reading={reading} />}
+
+      <ReadingPreferences />
+
+      <ReadingHistory />
 
       <p className="mx-auto mt-6 max-w-md text-center text-xs leading-relaxed text-muted">
         Each reading contains three randomly selected cards representing your

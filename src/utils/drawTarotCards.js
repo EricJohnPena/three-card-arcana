@@ -1,7 +1,6 @@
 import {
   READING_CARD_COUNT,
   SPREAD_POSITIONS,
-  CARD_ORIENTATIONS,
   REVERSED_CARD_PROBABILITY,
 } from "../constants/tarot";
 
@@ -13,6 +12,7 @@ export function drawTarotCards(
   {
     reversedProbability = REVERSED_CARD_PROBABILITY,
     random = Math.random,
+    allowReversed = true,
   } = {},
 ) {
   if (!Array.isArray(deck)) {
@@ -34,9 +34,11 @@ export function drawTarotCards(
   const selectedCards = shuffledDeck.slice(0, READING_CARD_COUNT);
 
   return selectedCards.map((card, index) => {
-    const orientation = getCardOrientation(reversedProbability, random);
+    const orientation = allowReversed
+      ? getCardOrientation(reversedProbability, random)
+      : "upright";
 
-    const isReversed = orientation === CARD_ORIENTATIONS.REVERSED;
+    const isReversed = orientation === "reversed";
 
     return {
       ...card,

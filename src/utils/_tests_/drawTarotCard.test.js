@@ -127,4 +127,21 @@ describe("drawTarotCards", () => {
   it("rejects invalid deck types", () => {
     expect(() => drawTarotCards(null)).toThrow(TypeError);
   });
+
+  it("draws only upright cards when reversals are disabled", () => {
+    const deck = createTestDeck();
+
+    const result = drawTarotCards(deck, {
+      allowReversed: false,
+      reversedProbability: 1,
+    });
+
+    expect(result).toHaveLength(3);
+
+    result.forEach((card) => {
+      expect(card.orientation).toBe("upright");
+      expect(card.isReversed).toBe(false);
+      expect(card.meaning).toBe(card.uprightMeaning);
+    });
+  });
 });

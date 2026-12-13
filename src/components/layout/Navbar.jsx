@@ -6,6 +6,7 @@ const navigationLinks = [
   { label: "Home", href: "#home" },
   { label: "Reading", href: "#reading" },
   { label: "About", href: "#about" },
+  { label: "History", href: "#history" },
 ];
 
 function Navbar() {
