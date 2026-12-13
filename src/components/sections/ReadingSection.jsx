@@ -2,6 +2,7 @@ import SectionHeading from "../common/SectionHeading";
 import ReadingStatus from "../common/ReadingStatus";
 import TarotSpread from "../TarotSpread";
 import ReadingControls from "../ReadingControls";
+import ReadingResult from "../ReadingResult";
 
 function ReadingSection({
   drawnCards,
@@ -14,6 +15,7 @@ function ReadingSection({
   onReset,
   onRetry,
   readingVersion,
+  reading,
 }) {
   return (
     <section
@@ -57,6 +59,7 @@ function ReadingSection({
         onDraw={onDraw}
         onReset={onReset}
       />
+      {hasReading && reading && <ReadingResult reading={reading} />}
 
       <p className="mx-auto mt-6 max-w-md text-center text-xs leading-relaxed text-muted">
         Each reading contains three randomly selected cards representing your

@@ -4,6 +4,8 @@ import { getTarotCards } from "../services/tarotService";
 import { drawTarotCards } from "../utils/drawTarotCards";
 import { TAROT_DECK_SIZE, READING_CARD_COUNT } from "../constants/tarot";
 
+import { generateReading } from "../utils/generateReading";
+
 export function useTarotReading() {
   const [deck, setDeck] = useState([]);
   const [drawnCards, setDrawnCards] = useState([]);
@@ -11,6 +13,7 @@ export function useTarotReading() {
   const [error, setError] = useState(null);
   const [retryCount, setRetryCount] = useState(0);
   const [readingVersion, setReadingVersion] = useState(0);
+  const reading = generateReading(drawnCards);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -86,5 +89,6 @@ export function useTarotReading() {
     resetReading,
     retryLoading,
     readingVersion,
+    reading,
   };
 }

@@ -24,6 +24,7 @@ function App() {
     resetReading,
     retryLoading,
     readingVersion,
+    reading,
   } = useTarotReading();
 
   useEffect(() => {
@@ -57,6 +58,7 @@ function App() {
           onDraw={drawCards}
           onReset={resetReading}
           onRetry={retryLoading}
+          reading={reading}
         />
 
         <AboutSection />
