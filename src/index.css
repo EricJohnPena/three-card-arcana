@@ -98,6 +98,98 @@
   }
 }
 
+@keyframes arcana-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes arcana-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes arcana-toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes arcana-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@layer utilities {
+  .animate-arcana-fade {
+    animation: arcana-fade-in 400ms ease-out both;
+  }
+
+  .animate-arcana-slide {
+    animation: arcana-slide-up 500ms ease-out both;
+  }
+
+  .animate-arcana-toast {
+    animation: arcana-toast-in 250ms ease-out both;
+  }
+
+  .arcana-skeleton {
+    background: linear-gradient(
+      90deg,
+      var(--color-arcana) 25%,
+      var(--color-twilight) 50%,
+      var(--color-arcana) 75%
+    );
+
+    background-size: 200% 100%;
+    animation: arcana-shimmer 1.8s linear infinite;
+  }
+
+  .arcana-panel {
+    border: 1px solid var(--color-arcane-border);
+    border-radius: 1rem;
+
+    background: linear-gradient(
+      145deg,
+      var(--color-arcana),
+      var(--color-midnight)
+    );
+
+    box-shadow: var(--shadow-card);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-arcana-fade,
+  .animate-arcana-slide,
+  .animate-arcana-toast,
+  .arcana-skeleton {
+    animation: none;
+  }
+}
+
 .tarot-card-reveal {
   animation-name: tarot-card-reveal;
   animation-duration: 600ms;
@@ -124,6 +216,21 @@
     @apply min-h-screen bg-midnight font-body text-moonlight antialiased;
   }
 
+  body {
+    background-image:
+      radial-gradient(
+        ellipse at 50% 0%,
+        rgb(124 92 252 / 9%),
+        transparent 45rem
+      ),
+      radial-gradient(
+        ellipse at 90% 60%,
+        rgb(212 175 119 / 4%),
+        transparent 35rem
+      );
+
+    background-repeat: no-repeat;
+  }
   a:focus-visible,
   button:focus-visible {
     outline: 2px solid var(--color-gold);

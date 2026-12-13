@@ -1,15 +1,14 @@
 import { useState } from "react";
-import { Sparkles, Menu, X } from "lucide-react";
+import { Sparkles, Menu, X, History, Settings } from "lucide-react";
 import { APP_NAME } from "../../constants/tarot";
 
 const navigationLinks = [
   { label: "Home", href: "#home" },
   { label: "Reading", href: "#reading" },
   { label: "About", href: "#about" },
-  { label: "History", href: "#history" },
 ];
 
-function Navbar() {
+function Navbar({ onOpenHistory, onOpenPreferences }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   function closeMenu() {
@@ -34,6 +33,7 @@ function Navbar() {
           </span>
         </a>
 
+        {/* Desktop navigation */}
         <div className="hidden items-center gap-8 md:flex">
           {navigationLinks.map((link) => (
             <a
@@ -44,8 +44,32 @@ function Navbar() {
               {link.label}
             </a>
           ))}
+
+          {/* Desktop action buttons */}
+          <div className="flex items-center gap-2 border-l border-arcane-border pl-4">
+            <button
+              type="button"
+              onClick={onOpenHistory}
+              aria-label="Open reading history"
+              title="Reading history"
+              className="rounded-lg p-2 text-muted transition-colors hover:bg-twilight hover:text-gold"
+            >
+              <History size={20} aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenPreferences}
+              aria-label="Open reading preferences"
+              title="Reading preferences"
+              className="rounded-lg p-2 text-muted transition-colors hover:bg-twilight hover:text-gold"
+            >
+              <Settings size={20} aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
+        {/* Mobile menu toggle */}
         <button
           type="button"
           aria-label={
@@ -63,6 +87,7 @@ function Navbar() {
           )}
         </button>
 
+        {/* Mobile navigation */}
         <div
           id="mobile-navigation"
           className={`
@@ -82,6 +107,33 @@ function Navbar() {
               {link.label}
             </a>
           ))}
+
+          {/* Mobile action buttons */}
+          <div className="flex flex-col gap-2 border-t border-arcane-border pt-4">
+            <button
+              type="button"
+              onClick={() => {
+                closeMenu();
+                onOpenHistory();
+              }}
+              className="flex items-center gap-3 rounded-md px-2 py-2 text-left text-sm text-muted transition-colors hover:bg-arcana hover:text-gold"
+            >
+              <History size={18} aria-hidden="true" />
+              Reading History
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                closeMenu();
+                onOpenPreferences();
+              }}
+              className="flex items-center gap-3 rounded-md px-2 py-2 text-left text-sm text-muted transition-colors hover:bg-arcana hover:text-gold"
+            >
+              <Settings size={18} aria-hidden="true" />
+              Reading Preferences
+            </button>
+          </div>
         </div>
       </nav>
     </header>

@@ -12,11 +12,18 @@ import "@fontsource/inter/600.css";
 import "./index.css";
 import App from "./App.jsx";
 import TarotProvider from "./context/TarotProvider.jsx";
+import ErrorBoundary from "./components/common/ErrorBoundary";
+
+import ToastProvider from "./context/ToastProvider";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <TarotProvider>
-      <App />
-    </TarotProvider>
+    <ErrorBoundary>
+      <ToastProvider>
+        <TarotProvider>
+          <App />
+        </TarotProvider>
+      </ToastProvider>
+    </ErrorBoundary>
   </StrictMode>,
 );

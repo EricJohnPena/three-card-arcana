@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
@@ -8,11 +8,17 @@ import ReadingSection from "./components/sections/ReadingSection";
 import AboutSection from "./components/sections/AboutSection";
 
 import SectionDivider from "./components/common/SectionDivider";
+import Modal from "./components/common/Modal";
+
+import ReadingHistory from "./components/ReadingHistory";
+import ReadingPreferences from "./components/ReadingPreferences";
 
 import { useTarotReading } from "./hooks/useTarotReading";
 import { APP_NAME } from "./constants/tarot";
 
 function App() {
+  const [activePanel, setActivePanel] = useState(null);
+
   const {
     drawnCards,
     hasReading,
@@ -27,6 +33,10 @@ function App() {
     reading,
   } = useTarotReading();
 
+  function closePanel() {
+    setActivePanel(null);
+  }
+
   useEffect(() => {
     document.title = hasReading ? `Your Reading | ${APP_NAME}` : APP_NAME;
   }, [hasReading]);
@@ -40,7 +50,10 @@ function App() {
         Skip to main content
       </a>
 
-      <Navbar />
+      <Navbar
+        onOpenHistory={() => setActivePanel("history")}
+        onOpenPreferences={() => setActivePanel("preferences")}
+      />
 
       <main id="main-content" tabIndex={-1} className="flex-1">
         <Hero />
@@ -65,6 +78,22 @@ function App() {
       </main>
 
       <Footer />
+
+      <Modal
+        isOpen={activePanel === "history"}
+        onClose={closePanel}
+        title="Your Reading History"
+      >
+        <ReadingHistory onRestoreComplete={closePanel} />
+      </Modal>
+
+      <Modal
+        isOpen={activePanel === "preferences"}
+        onClose={closePanel}
+        title="Reading Preferences"
+      >
+        <ReadingPreferences />
+      </Modal>
     </div>
   );
 }

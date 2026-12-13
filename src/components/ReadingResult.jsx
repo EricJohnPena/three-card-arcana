@@ -1,4 +1,5 @@
 import ReadingAnalysis from "./ReadingAnalysis";
+import ReadingActions from "./ReadingActions";
 
 function ReadingResult({ reading }) {
   if (!reading) {
@@ -12,6 +13,7 @@ function ReadingResult({ reading }) {
     <section
       aria-labelledby="reading-result-title"
       className="
+        animate-arcana-slide
         mx-auto mt-12 max-w-5xl
         rounded-2xl border border-gold/20
         bg-white/5 p-6 text-left
@@ -56,7 +58,15 @@ function ReadingResult({ reading }) {
                 pb-6
               "
             >
-              <h3 className="mb-2 text-lg text-gold">{item.heading}</h3>
+              <h3
+                className="
+  mb-4 font-display
+  text-xl font-semibold
+  text-gold
+"
+              >
+                {item.heading}
+              </h3>
 
               <p
                 className="
@@ -67,14 +77,32 @@ function ReadingResult({ reading }) {
                 {item.cardName} · {item.orientation}
               </p>
 
-              <p className="text-sm leading-7">{item.interpretation}</p>
+              <p
+                className="
+  max-w-prose
+  text-sm leading-relaxed
+  text-moonlight/85
+  sm:text-base
+"
+              >
+                {item.interpretation}
+              </p>
             </article>
           ))}
 
           <article>
             <h3 className="mb-3 text-xl text-gold">The Bigger Picture</h3>
 
-            <p className="text-sm leading-7">{narrative}</p>
+            <p
+              className="
+  max-w-prose
+  text-sm leading-relaxed
+  text-moonlight/85
+  sm:text-base
+"
+            >
+              {narrative}
+            </p>
           </article>
         </div>
 
@@ -93,6 +121,9 @@ function ReadingResult({ reading }) {
           </section>
         </aside>
       </div>
+
+      {/* Reading actions */}
+      <ReadingActions reading={reading} />
 
       <footer
         className="

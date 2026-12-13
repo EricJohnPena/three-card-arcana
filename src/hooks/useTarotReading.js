@@ -9,12 +9,15 @@ import { useTarotContext } from "./useTarotContext";
 import { TAROT_ACTIONS } from "../reducers/tarotReducer";
 import { createHistoryEntry } from "../utils/createHistoryEntry";
 
+import { useToast } from "./useToast";
+
 export function useTarotReading() {
   // Local API-related state
   const [deck, setDeck] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [retryCount, setRetryCount] = useState(0);
+  const { showToast } = useToast();
 
   // Global reading state
   const { state, dispatch } = useTarotContext();
@@ -85,12 +88,23 @@ export function useTarotReading() {
       type: TAROT_ACTIONS.DRAW_READING,
       payload: entry,
     });
+
+    showToast({
+      type: "success",
+      title: "Your reading is ready",
+      message: "Discover what your three cards reveal.",
+    });
   }
 
   // Reset the active reading
   function resetReading() {
     dispatch({
       type: TAROT_ACTIONS.RESET_READING,
+    });
+    showToast({
+      type: "info",
+      title: "Reading reset",
+      message: "You can begin a new reading.",
     });
   }
 

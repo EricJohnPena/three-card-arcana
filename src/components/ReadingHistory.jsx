@@ -1,13 +1,20 @@
+import { useState } from "react";
+
 import { useTarotContext } from "../hooks/useTarotContext";
+import { useToast } from "../hooks/useToast";
 
 import { TAROT_ACTIONS } from "../reducers/tarotReducer";
-
 import { MAX_HISTORY_ENTRIES } from "../constants/storage";
 
 import ReadingHistoryItem from "./ReadingHistoryItem";
+import Modal from "./common/Modal";
+import Button from "./common/Button";
 
-function ReadingHistory() {
+function ReadingHistory({ onRestoreComplete }) {
   const { state, dispatch } = useTarotContext();
+  const { showToast } = useToast();
+
+  const [isClearModalOpen, setIsClearModalOpen] = useState(false);
 
   const { history } = state;
 
@@ -17,8 +24,18 @@ function ReadingHistory() {
       payload: id,
     });
 
-    document.getElementById("reading")?.scrollIntoView({
-      behavior: "instant",
+    showToast({
+      type: "success",
+      title: "Reading restored",
+      message: "Your previous cards are now displayed.",
+    });
+
+    onRestoreComplete?.();
+
+    requestAnimationFrame(() => {
+      document.getElementById("reading")?.scrollIntoView({
+        behavior: "instant",
+      });
     });
   }
 
@@ -27,67 +44,44 @@ function ReadingHistory() {
       type: TAROT_ACTIONS.DELETE_HISTORY_ENTRY,
       payload: id,
     });
+
+    showToast({
+      type: "info",
+      title: "Reading removed",
+      message: "The entry was removed from your history.",
+    });
   }
 
   function clearHistory() {
-    const confirmed = window.confirm(
-      "Delete all saved readings? This cannot be undone.",
-    );
-
-    if (!confirmed) {
-      return;
-    }
-
     dispatch({
       type: TAROT_ACTIONS.CLEAR_HISTORY,
+    });
+
+    setIsClearModalOpen(false);
+
+    showToast({
+      type: "success",
+      title: "History cleared",
+      message: "All saved history entries were removed.",
     });
   }
 
   return (
-    <section
-      id="history"
-      aria-labelledby="history-title"
-      className="
-        mx-auto mt-12 max-w-5xl
-        scroll-mt-24 rounded-2xl
-        border border-gold/20
-        bg-arcana p-6 sm:p-8
-      "
-    >
-      <header
-        className="
-          mb-6 flex flex-wrap
-          items-start justify-between gap-4
-        "
-      >
-        <div>
-          <h2 id="history-title" className="text-2xl text-gold">
-            Reading History
-          </h2>
-
-          <p className="mt-2 text-sm text-muted">
-            Revisit your previous tarot readings.
-          </p>
-        </div>
+    <div className="space-y-6">
+      {/* History description and actions */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <p className="text-sm text-muted">
+          Revisit your previous tarot readings.
+        </p>
 
         {history.length > 0 && (
-          <button
-            type="button"
-            onClick={clearHistory}
-            className="
-              rounded-lg border border-gold/15
-              px-4 py-2 text-xs text-muted
-              hover:border-red-400/30
-              hover:text-red-400
-              focus-visible:outline-2
-              focus-visible:outline-gold
-            "
-          >
+          <Button variant="danger" onClick={() => setIsClearModalOpen(true)}>
             Clear History
-          </button>
+          </Button>
         )}
-      </header>
+      </div>
 
+      {/* Empty state or saved readings */}
       {history.length === 0 ? (
         <div
           className="
@@ -106,8 +100,8 @@ function ReadingHistory() {
           </p>
         </div>
       ) : (
-        <>
-          <p className="mb-4 text-xs text-muted">
+        <div className="space-y-4">
+          <p className="text-xs text-muted">
             {history.length} / {MAX_HISTORY_ENTRIES}
             {" saved readings"}
           </p>
@@ -122,14 +116,45 @@ function ReadingHistory() {
               />
             ))}
           </div>
-        </>
+        </div>
       )}
 
-      <p className="mt-6 text-xs text-muted">
+      {/* Storage information */}
+      <p className="text-xs text-muted">
         Readings are stored in this browser. Clearing your browser data may
         remove them.
       </p>
-    </section>
+
+      {/* Clear history confirmation */}
+      <Modal
+        isOpen={isClearModalOpen}
+        onClose={() => setIsClearModalOpen(false)}
+        title="Clear Reading History?"
+      >
+        <p className="text-sm leading-relaxed text-muted">
+          All saved readings will be removed from your history. Your current
+          reading will remain unchanged.
+        </p>
+
+        <p className="mt-4 text-xs text-red-300">
+          This action cannot be undone.
+        </p>
+
+        <div className="mt-8 flex flex-wrap justify-end gap-3">
+          <Button
+            variant="secondary"
+            autoFocus
+            onClick={() => setIsClearModalOpen(false)}
+          >
+            Cancel
+          </Button>
+
+          <Button variant="danger" onClick={clearHistory}>
+            Clear History
+          </Button>
+        </div>
+      </Modal>
+    </div>
   );
 }
 

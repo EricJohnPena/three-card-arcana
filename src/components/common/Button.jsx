@@ -16,6 +16,11 @@ const variants = {
     bg-transparent text-muted
     enabled:hover:text-gold
   `,
+  danger: `
+  border border-red-400/30
+  bg-red-500/10 text-red-300
+  enabled:hover:bg-red-500/20
+`,
 };
 
 function Button({
@@ -30,7 +35,7 @@ function Button({
     rounded-lg px-6 py-3
     text-sm font-semibold
     transition duration-200
-    enabled:active:scale-95
+    motion-safe:enabled:active:scale-95
     disabled:opacity-40
     focus-visible:outline-2
     focus-visible:outline-offset-4

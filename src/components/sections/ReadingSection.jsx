@@ -3,8 +3,7 @@ import ReadingStatus from "../common/ReadingStatus";
 import TarotSpread from "../TarotSpread";
 import ReadingControls from "../ReadingControls";
 import ReadingResult from "../ReadingResult";
-import ReadingPreferences from "../ReadingPreferences";
-import ReadingHistory from "../ReadingHistory";
+import ReadingSkeleton from "../ReadingSkeleton";
 
 function ReadingSection({
   drawnCards,
@@ -47,12 +46,11 @@ function ReadingSection({
           : ""}
       </p>
 
-      <div
-        aria-busy={isLoading}
-        className={isLoading || error ? "opacity-50" : "opacity-100"}
-      >
+      {isLoading && !hasReading ? (
+        <ReadingSkeleton />
+      ) : (
         <TarotSpread cards={drawnCards} readingVersion={readingVersion} />
-      </div>
+      )}
 
       <ReadingControls
         hasReading={hasReading}
@@ -61,11 +59,9 @@ function ReadingSection({
         onDraw={onDraw}
         onReset={onReset}
       />
-      {hasReading && reading && <ReadingResult reading={reading} />}
-
-      <ReadingPreferences />
-
-      <ReadingHistory />
+      {hasReading && reading && (
+        <ReadingResult key={readingVersion} reading={reading} />
+      )}
 
       <p className="mx-auto mt-6 max-w-md text-center text-xs leading-relaxed text-muted">
         Each reading contains three randomly selected cards representing your
