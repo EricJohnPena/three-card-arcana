@@ -10,6 +10,7 @@ export function useTarotReading() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [retryCount, setRetryCount] = useState(0);
+  const [readingVersion, setReadingVersion] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -56,6 +57,8 @@ export function useTarotReading() {
     const reading = drawTarotCards(deck);
 
     setDrawnCards(reading);
+
+    setReadingVersion((previous) => previous + 1);
   }
 
   function resetReading() {
@@ -82,5 +85,6 @@ export function useTarotReading() {
     drawCards,
     resetReading,
     retryLoading,
+    readingVersion,
   };
 }

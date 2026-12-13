@@ -13,6 +13,7 @@ function ReadingSection({
   onDraw,
   onReset,
   onRetry,
+  readingVersion,
 }) {
   return (
     <section
@@ -46,7 +47,7 @@ function ReadingSection({
         aria-busy={isLoading}
         className={isLoading || error ? "opacity-50" : "opacity-100"}
       >
-        <TarotSpread cards={drawnCards} />
+        <TarotSpread cards={drawnCards} readingVersion={readingVersion} />
       </div>
 
       <ReadingControls

@@ -2,31 +2,41 @@ import TarotCard from "./TarotCard";
 import TarotCardBack from "./TarotCardBack";
 import { READING_POSITIONS } from "../constants/tarot";
 
-function TarotSpread({ cards = [] }) {
-  const hasReading = cards.length > 0;
-
-  if (!hasReading) {
-    return (
-      <div className="mx-auto mb-10 grid max-w-2xl grid-cols-3 gap-3 sm:gap-6">
-        {READING_POSITIONS.map((position) => (
-          <TarotCardBack key={position} position={position} />
-        ))}
-      </div>
-    );
-  }
-
+function TarotSpread({ cards = [], readingVersion = 0 }) {
   return (
-    <div className="mx-auto mb-10 grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-3">
-      {cards.map((card, index) => (
-        <TarotCard
-          key={card.id}
-          name={card.name}
-          position={READING_POSITIONS[index]}
-          meaning={card.meaning}
-          orientation={card.orientation}
-        />
-      ))}
-    </div>
+    <section
+      aria-label="Three-card tarot spread"
+      className="
+        mx-auto mb-10 grid max-w-5xl
+        grid-cols-1 gap-6
+        md:grid-cols-3
+      "
+    >
+      {READING_POSITIONS.map((position, index) => {
+        const card = cards[index];
+
+        return (
+          <div
+            key={position}
+            className="flex min-w-0 flex-col items-center gap-4"
+          >
+            {card ? (
+              <div
+                key={`${readingVersion}-${card.id}`}
+                className="tarot-card-reveal w-full"
+                style={{
+                  "--reveal-delay": `${index * 1000}ms`,
+                }}
+              >
+                <TarotCard card={card} position={position} />
+              </div>
+            ) : (
+              <TarotCardBack position={position} />
+            )}
+          </div>
+        );
+      })}
+    </section>
   );
 }
 

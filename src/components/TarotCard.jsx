@@ -1,10 +1,14 @@
-function TarotCard({ name, position, meaning, orientation }) {
+import TarotCardImage from "./TarotCardImage";
+
+function TarotCard({ card, position }) {
+  const { name, meaning, orientation } = card;
+
   const isReversed = orientation === "reversed";
 
   return (
     <article
       className="
-        flex flex-col items-center
+        flex w-full flex-col items-center gap-4
         rounded-2xl border border-arcane-border
         bg-arcana p-6 text-center shadow-card
         transition-colors duration-300
@@ -16,9 +20,7 @@ function TarotCard({ name, position, meaning, orientation }) {
         {position}
       </h2>
 
-      <span aria-hidden="true" className="my-6 text-4xl text-gold">
-        ✧
-      </span>
+      <TarotCardImage card={card} />
 
       <h3 className="font-display text-xl font-semibold text-gold">{name}</h3>
 
@@ -32,7 +34,7 @@ function TarotCard({ name, position, meaning, orientation }) {
         {isReversed ? "Reversed" : "Upright"}
       </span>
 
-      <p className="mt-4 text-sm leading-relaxed text-muted">{meaning}</p>
+      <p className="text-sm leading-relaxed text-muted">{meaning}</p>
     </article>
   );
 }

@@ -20,6 +20,99 @@
   --shadow-glow: 0 0 24px rgb(212 175 119 / 15%);
 }
 
+/* Tarot card artwork */
+
+.tarot-artwork {
+  position: relative;
+  width: 100%;
+  max-width: 240px;
+  aspect-ratio: 3 / 5;
+  margin-inline: auto;
+  overflow: hidden;
+
+  background-color: #171326;
+  border: 1px solid rgba(212, 175, 119, 0.4);
+  border-radius: 12px;
+
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.35),
+    0 0 20px rgba(212, 175, 119, 0.06);
+}
+
+.tarot-artwork-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+
+  transition: transform 400ms ease;
+}
+
+.tarot-artwork-reversed {
+  transform: rotate(180deg);
+}
+
+.tarot-artwork-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+
+  text-align: center;
+  color: #d4af77;
+
+  background: radial-gradient(ellipse at center, #30243f, #171326);
+}
+
+.tarot-artwork-fallback span {
+  font-size: 48px;
+}
+
+.tarot-artwork-fallback small {
+  color: #a39ab5;
+  font-size: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tarot-artwork-image {
+    transition: none;
+  }
+}
+
+/* Tarot card reveal animation */
+
+@keyframes tarot-card-reveal {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateY(-90deg) translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: perspective(900px) rotateY(0deg) translateY(0);
+  }
+}
+
+.tarot-card-reveal {
+  animation-name: tarot-card-reveal;
+  animation-duration: 600ms;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tarot-card-reveal {
+    animation: none;
+  }
+}
+
 @layer base {
   html {
     color-scheme: dark;
