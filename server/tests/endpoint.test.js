@@ -1,11 +1,74 @@
 // @vitest-environment node
 
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 import healthHandler from "../../api/health.js";
 import readingHandler from "../../api/generate-reading.js";
 
+import { AIServiceError } from "../errors/AIServiceError.js";
+import { generateAIReading } from "../services/aiReadingService.js";
+
 const BASE_URL = "http://localhost:3000";
+
+// Mock the AI service to prevent real API requests.
+vi.mock("../services/aiReadingService.js", () => ({
+  generateAIReading: vi.fn(),
+}));
+
+// Reset the environment and mocks before every test.
+beforeEach(() => {
+  vi.stubEnv("AI_ENABLED", "false");
+  vi.resetAllMocks();
+});
+
+// Restore environment variables after every test.
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+// Shared request helper.
+function createAIReadingRequest() {
+  return new Request(`${BASE_URL}/api/generate-reading`, {
+    method: "POST",
+
+    headers: {
+      "Content-Type": "application/json",
+    },
+
+    body: JSON.stringify({
+      category: "general",
+      question: "",
+
+      cards: [
+        {
+          id: "ar00",
+          name: "The Fool",
+          position: "Past",
+          orientation: "upright",
+          meaning: "New beginnings.",
+        },
+        {
+          id: "ar16",
+          name: "The Tower",
+          position: "Present",
+          orientation: "reversed",
+          meaning: "Resistance to change.",
+        },
+        {
+          id: "ar17",
+          name: "The Star",
+          position: "Future",
+          orientation: "upright",
+          meaning: "Hope and renewal.",
+        },
+      ],
+    }),
+  });
+}
+
+// ========================================
+// Health endpoint tests
+// ========================================
 
 describe("GET /api/health", () => {
   it("returns a healthy service response", async () => {
@@ -20,7 +83,9 @@ describe("GET /api/health", () => {
   });
 
   it("rejects POST requests", async () => {
-    const request = new Request(`${BASE_URL}/api/health`, { method: "POST" });
+    const request = new Request(`${BASE_URL}/api/health`, {
+      method: "POST",
+    });
 
     const response = await healthHandler.fetch(request);
 
@@ -28,6 +93,10 @@ describe("GET /api/health", () => {
     expect(response.headers.get("Allow")).toBe("GET");
   });
 });
+
+// ========================================
+// Reading endpoint validation tests
+// ========================================
 
 describe("POST /api/generate-reading", () => {
   it("rejects GET requests", async () => {
@@ -104,49 +173,101 @@ describe("POST /api/generate-reading", () => {
   });
 
   it("returns a mock reading for valid data", async () => {
-    const request = new Request(`${BASE_URL}/api/generate-reading`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
+    const response = await readingHandler.fetch(createAIReadingRequest());
 
-      body: JSON.stringify({
-        category: "general",
-        question: "",
-        cards: [
-          {
-            id: "ar00",
-            name: "The Fool",
-            position: "Past",
-            orientation: "upright",
-            meaning: "New beginnings.",
-          },
-          {
-            id: "ar16",
-            name: "The Tower",
-            position: "Present",
-            orientation: "reversed",
-            meaning: "Resistance to change.",
-          },
-          {
-            id: "ar17",
-            name: "The Star",
-            position: "Future",
-            orientation: "upright",
-            meaning: "Hope and renewal.",
-          },
-        ],
-      }),
-    });
-
-    const response = await readingHandler.fetch(request);
     const body = await response.json();
 
     expect(response.status).toBe(200);
     expect(body.success).toBe(true);
     expect(body.data.source).toBe("mock");
+
     expect(body.data.summary).toContain("The Fool");
     expect(body.data.summary).toContain("The Tower");
     expect(body.data.summary).toContain("The Star");
+  });
+});
+
+// ========================================
+// AI reading endpoint integration tests
+// ========================================
+
+describe("AI reading endpoint integration", () => {
+  it("returns an AI reading when enabled", async () => {
+    vi.stubEnv("AI_ENABLED", "true");
+
+    vi.mocked(generateAIReading).mockResolvedValue({
+      title: "AI Reading",
+      summary: "A journey toward renewal.",
+      guidance: "Reflect on your choices.",
+      reflectionQuestion: "What matters to you?",
+      category: "general",
+      source: "ai",
+      model: "test-model",
+      usage: null,
+    });
+
+    const response = await readingHandler.fetch(createAIReadingRequest());
+
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.success).toBe(true);
+    expect(body.data.source).toBe("ai");
+
+    expect(generateAIReading).toHaveBeenCalledOnce();
+
+    expect(body.data).not.toHaveProperty("usage");
+    expect(body.data).not.toHaveProperty("model");
+  });
+
+  it("does not call AI when disabled", async () => {
+    const response = await readingHandler.fetch(createAIReadingRequest());
+
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.data.source).toBe("mock");
+
+    expect(generateAIReading).not.toHaveBeenCalled();
+  });
+
+  it("returns an appropriate rate limit response", async () => {
+    vi.stubEnv("AI_ENABLED", "true");
+
+    vi.mocked(generateAIReading).mockRejectedValue(
+      new AIServiceError("AI usage limit reached.", {
+        code: "AI_RATE_LIMIT",
+        status: 429,
+        retryAfter: "60",
+      }),
+    );
+
+    const response = await readingHandler.fetch(createAIReadingRequest());
+
+    const body = await response.json();
+
+    expect(response.status).toBe(429);
+    expect(body.error.code).toBe("AI_RATE_LIMIT");
+    expect(response.headers.get("Retry-After")).toBe("60");
+  });
+
+  it("rejects invalid requests before calling AI", async () => {
+    vi.stubEnv("AI_ENABLED", "true");
+
+    const request = new Request(`${BASE_URL}/api/generate-reading`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        category: "general",
+        cards: [],
+      }),
+    });
+
+    const response = await readingHandler.fetch(request);
+
+    expect(response.status).toBe(400);
+    expect(generateAIReading).not.toHaveBeenCalled();
   });
 });
