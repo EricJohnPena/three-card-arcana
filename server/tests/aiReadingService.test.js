@@ -2,13 +2,13 @@
 
 import { describe, it, expect, vi } from "vitest";
 
-import {
-  buildReadingMessages,
-  generateAIReading,
-} from "../services/aiReadingService.js";
+import { generateAIReading } from "../services/aiReadingService.js";
+
+import { PROMPT_VERSION } from "../constants/prompt.js";
 
 const reading = {
   category: "general",
+
   question: "What should I reflect on?",
 
   cards: [
@@ -36,63 +36,23 @@ const reading = {
   ],
 };
 
-describe("buildReadingMessages", () => {
-  it("creates system and user messages", () => {
-    const messages = buildReadingMessages(reading);
-
-    expect(messages).toHaveLength(2);
-    expect(messages[0].role).toBe("system");
-    expect(messages[1].role).toBe("user");
-  });
-
-  it("includes all three tarot cards", () => {
-    const messages = buildReadingMessages(reading);
-    const content = messages[1].content;
-
-    expect(content).toContain("The Fool");
-    expect(content).toContain("The Tower");
-    expect(content).toContain("The Star");
-  });
-
-  it("includes card orientations and positions", () => {
-    const messages = buildReadingMessages(reading);
-    const content = messages[1].content;
-
-    expect(content).toContain("reversed");
-    expect(content).toContain("Past");
-    expect(content).toContain("Present");
-    expect(content).toContain("Future");
-  });
-
-  it("includes the reading category and question", () => {
-    const messages = buildReadingMessages(reading);
-
-    expect(messages[1].content).toContain("general");
-
-    expect(messages[1].content).toContain("What should I reflect on?");
-  });
-
-  it("handles an empty optional question", () => {
-    const messages = buildReadingMessages({
-      ...reading,
-      question: "",
-    });
-
-    expect(messages[1].content).toContain("No specific question.");
-  });
-});
-
-describe("generateAIReading", () => {
-  it("returns an AI-generated summary", async () => {
-    const completion = vi.fn().mockResolvedValue({
+function createDependencies() {
+  return {
+    completion: vi.fn().mockResolvedValue({
       content: "Your spread represents renewal.",
-      model: "openai/gpt-oss-20b",
+      model: "test-model",
       usage: {
         total_tokens: 150,
       },
-    });
+    }),
 
-    const result = await generateAIReading(reading, { completion });
+    resolveCards: vi.fn().mockReturnValue(reading.cards),
+  };
+}
+
+describe("generateAIReading", () => {
+  it("returns an AI-generated summary", async () => {
+    const result = await generateAIReading(reading, createDependencies());
 
     expect(result.source).toBe("ai");
 
@@ -100,13 +60,7 @@ describe("generateAIReading", () => {
   });
 
   it("preserves the reading response contract", async () => {
-    const completion = vi.fn().mockResolvedValue({
-      content: "Example interpretation.",
-      model: "test-model",
-      usage: null,
-    });
-
-    const result = await generateAIReading(reading, { completion });
+    const result = await generateAIReading(reading, createDependencies());
 
     expect(result).toEqual(
       expect.objectContaining({
@@ -120,13 +74,85 @@ describe("generateAIReading", () => {
     );
   });
 
-  it("propagates AI provider errors", async () => {
-    const completion = vi
-      .fn()
-      .mockRejectedValue(new Error("Provider unavailable"));
+  it("includes the prompt version", async () => {
+    const result = await generateAIReading(reading, createDependencies());
 
-    await expect(generateAIReading(reading, { completion })).rejects.toThrow(
+    expect(result.promptVersion).toBe(PROMPT_VERSION);
+  });
+
+  it("resolves trusted cards before generating a reading", async () => {
+    const dependencies = createDependencies();
+
+    await generateAIReading(reading, dependencies);
+
+    expect(dependencies.resolveCards).toHaveBeenCalledWith(reading.cards);
+
+    expect(dependencies.completion).toHaveBeenCalledOnce();
+  });
+
+  it("uses trusted meanings in the AI messages", async () => {
+    const dependencies = createDependencies();
+
+    dependencies.resolveCards.mockReturnValue([
+      {
+        ...reading.cards[0],
+        meaning: "TRUSTED_MEANING",
+      },
+      ...reading.cards.slice(1),
+    ]);
+
+    await generateAIReading(
+      {
+        ...reading,
+
+        cards: [
+          {
+            ...reading.cards[0],
+            meaning: "UNTRUSTED_MEANING",
+          },
+          ...reading.cards.slice(1),
+        ],
+      },
+      dependencies,
+    );
+
+    const [messages] = dependencies.completion.mock.calls[0];
+
+    expect(messages[1].content).toContain("TRUSTED_MEANING");
+
+    expect(messages[1].content).not.toContain("UNTRUSTED_MEANING");
+  });
+
+  it("does not call AI when trusted card resolution fails", async () => {
+    const dependencies = createDependencies();
+
+    dependencies.resolveCards.mockImplementation(() => {
+      throw new Error("Unknown tarot card.");
+    });
+
+    await expect(generateAIReading(reading, dependencies)).rejects.toThrow(
+      "Unknown tarot card.",
+    );
+
+    expect(dependencies.completion).not.toHaveBeenCalled();
+  });
+
+  it("propagates AI provider errors", async () => {
+    const dependencies = createDependencies();
+
+    dependencies.completion.mockRejectedValue(
+      new Error("Provider unavailable"),
+    );
+
+    await expect(generateAIReading(reading, dependencies)).rejects.toThrow(
       "Provider unavailable",
     );
+  });
+
+  it("preserves provider metadata", async () => {
+    const result = await generateAIReading(reading, createDependencies());
+
+    expect(result.model).toBe("test-model");
+    expect(result.usage.total_tokens).toBe(150);
   });
 });

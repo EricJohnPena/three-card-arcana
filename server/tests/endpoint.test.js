@@ -204,6 +204,7 @@ describe("AI reading endpoint integration", () => {
       source: "ai",
       model: "test-model",
       usage: null,
+      promptVersion: "1.0.0",
     });
 
     const response = await readingHandler.fetch(createAIReadingRequest());
@@ -218,6 +219,7 @@ describe("AI reading endpoint integration", () => {
 
     expect(body.data).not.toHaveProperty("usage");
     expect(body.data).not.toHaveProperty("model");
+    expect(body.data).not.toHaveProperty("promptVersion");
   });
 
   it("does not call AI when disabled", async () => {

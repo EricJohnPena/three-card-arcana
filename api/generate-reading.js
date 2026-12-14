@@ -74,8 +74,13 @@ export default {
       if (reading.usage) {
         console.info("AI reading generated:", {
           model: reading.model,
+
+          promptVersion: reading.promptVersion,
+
           promptTokens: reading.usage.prompt_tokens,
+
           completionTokens: reading.usage.completion_tokens,
+
           totalTokens: reading.usage.total_tokens,
         });
       }
