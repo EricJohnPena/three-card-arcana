@@ -38,3 +38,5 @@ dist/
 
 # Test coverage
 coverage/
+.vercel
+.env*

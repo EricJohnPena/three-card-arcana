@@ -34,7 +34,11 @@ export default defineConfig(({ mode }) => ({
 
       reporter: ["text", "html", "lcov"],
 
-      include: ["src/**/*.{js,jsx}"],
+      include: [
+        "src/**/*.{js,jsx}",
+        "src/**/*.{test,spec}.{js,jsx}",
+        "server/**/*.{test,spec}.js",
+      ],
 
       exclude: [
         "src/**/*.test.{js,jsx}",
