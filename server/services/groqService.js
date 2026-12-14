@@ -86,7 +86,14 @@ export async function generateAICompletion(
       body: JSON.stringify({
         model,
         messages,
-        ...AI_GENERATION_OPTIONS,
+
+        temperature: AI_GENERATION_OPTIONS.temperature,
+
+        reasoning_effort: AI_GENERATION_OPTIONS.reasoning_effort,
+
+        max_completion_tokens: AI_GENERATION_OPTIONS.max_completion_tokens,
+
+        response_format: AI_GENERATION_OPTIONS.response_format,
       }),
 
       signal,

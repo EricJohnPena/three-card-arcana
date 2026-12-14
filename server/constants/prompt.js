@@ -1,4 +1,4 @@
-export const PROMPT_VERSION = "1.0.0";
+export const PROMPT_VERSION = "2.0.0";
 
 export const PROMPT_LIMITS = Object.freeze({
   MIN_RESPONSE_WORDS: 120,
@@ -24,4 +24,26 @@ export const ORIENTATION_CONTEXTS = Object.freeze({
   reversed:
     "Interpret the card through its reversed meaning. " +
     "Do not automatically treat reversal as negative.",
+});
+
+export const AI_READING_LIMITS = Object.freeze({
+  title: Object.freeze({
+    min: 3,
+    max: 100,
+  }),
+
+  summary: Object.freeze({
+    min: 100,
+    max: 2500,
+  }),
+
+  guidance: Object.freeze({
+    min: 20,
+    max: 800,
+  }),
+
+  reflectionQuestion: Object.freeze({
+    min: 10,
+    max: 300,
+  }),
 });

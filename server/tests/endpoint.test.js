@@ -204,7 +204,7 @@ describe("AI reading endpoint integration", () => {
       source: "ai",
       model: "test-model",
       usage: null,
-      promptVersion: "1.0.0",
+      promptVersion: "2.0.0",
     });
 
     const response = await readingHandler.fetch(createAIReadingRequest());
@@ -271,5 +271,30 @@ describe("AI reading endpoint integration", () => {
 
     expect(response.status).toBe(400);
     expect(generateAIReading).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    "AI_INVALID_JSON",
+    "AI_INVALID_SCHEMA",
+    "AI_EMPTY_RESPONSE",
+    "AI_RESPONSE_TOO_LARGE",
+  ])("returns HTTP 502 for %s", async (code) => {
+    vi.stubEnv("AI_ENABLED", "true");
+
+    vi.mocked(generateAIReading).mockRejectedValue(
+      new AIServiceError("The AI returned an invalid response.", {
+        code,
+        status: 502,
+      }),
+    );
+
+    const response = await readingHandler.fetch(createAIReadingRequest());
+
+    const body = await response.json();
+
+    expect(response.status).toBe(502);
+    expect(body.success).toBe(false);
+    expect(body.error.code).toBe(code);
+    expect(body).not.toHaveProperty("data");
   });
 });

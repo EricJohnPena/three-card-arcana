@@ -186,4 +186,24 @@ describe("buildReadingMessages", () => {
       "Do not claim supernatural certainty.",
     );
   });
+
+  it("requests a structured JSON response", () => {
+    const messages = buildReadingMessages(reading);
+
+    expect(messages[0].content).toContain(
+      "Return exactly one valid JSON object",
+    );
+  });
+
+  it("includes all required output fields", () => {
+    const messages = buildReadingMessages(reading);
+
+    const systemPrompt = messages[0].content;
+
+    expect(systemPrompt).toContain('"title"');
+    expect(systemPrompt).toContain('"summary"');
+    expect(systemPrompt).toContain('"guidance"');
+
+    expect(systemPrompt).toContain('"reflectionQuestion"');
+  });
 });

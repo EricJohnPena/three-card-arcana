@@ -6,6 +6,12 @@ export const AI_REQUEST_TIMEOUT_MS = 25000;
 
 export const AI_GENERATION_OPTIONS = Object.freeze({
   temperature: 0.7,
+
   reasoning_effort: "low",
-  max_completion_tokens: 1200,
+
+  max_completion_tokens: 1600,
+
+  response_format: Object.freeze({
+    type: "json_object",
+  }),
 });

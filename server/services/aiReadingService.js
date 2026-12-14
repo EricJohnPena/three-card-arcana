@@ -4,6 +4,8 @@ import { buildReadingMessages } from "../prompts/buildReadingMessages.js";
 
 import { resolveTrustedCards } from "./trustedDeckService.js";
 
+import { parseAIReading } from "../utils/parseAIReading.js";
+
 import { PROMPT_VERSION } from "../constants/prompt.js";
 
 export async function generateAIReading(
@@ -24,18 +26,16 @@ export async function generateAIReading(
 
   const result = await completion(messages);
 
+  const generatedReading = parseAIReading(result.content);
+
   return {
-    title: "Your AI Tarot Interpretation",
+    title: generatedReading.title,
 
-    summary: result.content,
+    summary: generatedReading.summary,
 
-    guidance:
-      "Consider how these symbolic themes relate " +
-      "to your experiences and choices. Focus on " +
-      "what is within your control.",
+    guidance: generatedReading.guidance,
 
-    reflectionQuestion:
-      "What insight from this reading would you " + "like to explore further?",
+    reflectionQuestion: generatedReading.reflectionQuestion,
 
     category: reading.category,
 

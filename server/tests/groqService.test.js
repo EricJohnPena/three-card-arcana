@@ -79,7 +79,15 @@ describe("generateAICompletion", () => {
 
     expect(options.headers.Authorization).toBe("Bearer test-key");
 
-    expect(JSON.parse(options.body).messages).toEqual(messages);
+    const requestBody = JSON.parse(options.body);
+
+    expect(requestBody.messages).toEqual(messages);
+
+    expect(requestBody.response_format).toEqual({
+      type: "json_object",
+    });
+
+    expect(requestBody.max_completion_tokens).toBe(1600);
   });
 
   it("rejects missing API keys without making a request", async () => {

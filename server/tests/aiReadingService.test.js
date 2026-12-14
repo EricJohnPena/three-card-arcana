@@ -36,11 +36,28 @@ const reading = {
   ],
 };
 
+// Structured AI response fixture
+const generatedReading = {
+  title: "A Journey Toward Renewal",
+
+  summary:
+    "The Fool encourages openness to new experiences. " +
+    "The Tower invites reflection on change, while " +
+    "The Star symbolizes renewed hope and clarity.",
+
+  guidance: "Consider a small change that supports your values.",
+
+  reflectionQuestion: "What familiar pattern could you reconsider?",
+};
+
+// Mock service dependencies
 function createDependencies() {
   return {
     completion: vi.fn().mockResolvedValue({
-      content: "Your spread represents renewal.",
+      content: JSON.stringify(generatedReading),
+
       model: "test-model",
+
       usage: {
         total_tokens: 150,
       },
@@ -51,12 +68,18 @@ function createDependencies() {
 }
 
 describe("generateAIReading", () => {
-  it("returns an AI-generated summary", async () => {
+  it("returns all four AI-generated fields", async () => {
     const result = await generateAIReading(reading, createDependencies());
 
     expect(result.source).toBe("ai");
 
-    expect(result.summary).toBe("Your spread represents renewal.");
+    expect(result.title).toBe(generatedReading.title);
+
+    expect(result.summary).toBe(generatedReading.summary);
+
+    expect(result.guidance).toBe(generatedReading.guidance);
+
+    expect(result.reflectionQuestion).toBe(generatedReading.reflectionQuestion);
   });
 
   it("preserves the reading response contract", async () => {
@@ -153,6 +176,63 @@ describe("generateAIReading", () => {
     const result = await generateAIReading(reading, createDependencies());
 
     expect(result.model).toBe("test-model");
+
     expect(result.usage.total_tokens).toBe(150);
+  });
+
+  // Phase 20: Structured response failure tests
+
+  it("rejects malformed AI-generated JSON", async () => {
+    const dependencies = createDependencies();
+
+    dependencies.completion.mockResolvedValue({
+      content: '{"title":',
+      model: "test-model",
+      usage: null,
+    });
+
+    await expect(
+      generateAIReading(reading, dependencies),
+    ).rejects.toMatchObject({
+      code: "AI_INVALID_JSON",
+      status: 502,
+    });
+  });
+
+  it("rejects AI responses with missing fields", async () => {
+    const dependencies = createDependencies();
+
+    dependencies.completion.mockResolvedValue({
+      content: JSON.stringify({
+        title: "Renewal",
+      }),
+      model: "test-model",
+      usage: null,
+    });
+
+    await expect(
+      generateAIReading(reading, dependencies),
+    ).rejects.toMatchObject({
+      code: "AI_INVALID_SCHEMA",
+      status: 502,
+    });
+  });
+
+  it("does not retry an invalid AI response automatically", async () => {
+    const dependencies = createDependencies();
+
+    dependencies.completion.mockResolvedValue({
+      content: "Invalid JSON",
+      model: "test-model",
+      usage: null,
+    });
+
+    await expect(
+      generateAIReading(reading, dependencies),
+    ).rejects.toMatchObject({
+      code: "AI_INVALID_JSON",
+    });
+
+    expect(dependencies.completion).toHaveBeenCalledOnce();
   });
 });
