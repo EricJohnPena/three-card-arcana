@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 
 import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
@@ -9,9 +9,6 @@ import AboutSection from "./components/sections/AboutSection";
 
 import SectionDivider from "./components/common/SectionDivider";
 import Modal from "./components/common/Modal";
-
-import ReadingHistory from "./components/ReadingHistory";
-import ReadingPreferences from "./components/ReadingPreferences";
 
 import { useTarotReading } from "./hooks/useTarotReading";
 import { APP_NAME } from "./constants/tarot";
@@ -25,6 +22,7 @@ function App() {
     isLoading,
     error,
     deckSize,
+    deckSource,
     canDraw,
     drawCards,
     resetReading,
@@ -66,6 +64,7 @@ function App() {
           isLoading={isLoading}
           error={error}
           deckSize={deckSize}
+          deckSource={deckSource}
           canDraw={canDraw}
           readingVersion={readingVersion}
           onDraw={drawCards}
@@ -84,7 +83,17 @@ function App() {
         onClose={closePanel}
         title="Your Reading History"
       >
-        <ReadingHistory onRestoreComplete={closePanel} />
+        {activePanel === "history" && (
+          <Suspense
+            fallback={
+              <p role="status" className="py-8 text-center text-muted">
+                Loading reading history...
+              </p>
+            }
+          >
+            <ReadingHistory onRestoreComplete={closePanel} />
+          </Suspense>
+        )}
       </Modal>
 
       <Modal
@@ -92,10 +101,25 @@ function App() {
         onClose={closePanel}
         title="Reading Preferences"
       >
-        <ReadingPreferences />
+        {activePanel === "preferences" && (
+          <Suspense
+            fallback={
+              <p role="status" className="py-8 text-center text-muted">
+                Loading preferences...
+              </p>
+            }
+          >
+            <ReadingPreferences />
+          </Suspense>
+        )}
       </Modal>
     </div>
   );
 }
 
+const ReadingHistory = lazy(() => import("./components/ReadingHistory"));
+
+const ReadingPreferences = lazy(
+  () => import("./components/ReadingPreferences"),
+);
 export default App;

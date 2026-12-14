@@ -12,6 +12,8 @@ dist
 dist-ssr
 *.local
 
+reports/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -27,3 +29,12 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Dependencies
+node_modules/
+
+# Production build
+dist/
+
+# Test coverage
+coverage/

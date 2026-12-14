@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { getTarotCards } from "../services/tarotService";
+import { loadTarotDeck } from "../services/deckService";
 import { drawTarotCards } from "../utils/drawTarotCards";
 import { TAROT_DECK_SIZE, READING_CARD_COUNT } from "../constants/tarot";
 import { generateReading } from "../utils/generateReading";
@@ -12,11 +12,13 @@ import { createHistoryEntry } from "../utils/createHistoryEntry";
 import { useToast } from "./useToast";
 
 export function useTarotReading() {
-  // Local API-related state
+  // Local deck-loading state
   const [deck, setDeck] = useState([]);
+  const [deckSource, setDeckSource] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [retryCount, setRetryCount] = useState(0);
+
   const { showToast } = useToast();
 
   // Global reading state
@@ -37,12 +39,13 @@ export function useTarotReading() {
 
     async function loadDeck() {
       try {
-        const cards = await getTarotCards({
+        const result = await loadTarotDeck({
           signal: controller.signal,
         });
 
         if (!controller.signal.aborted) {
-          setDeck(cards);
+          setDeck(result.cards);
+          setDeckSource(result.source);
           setError(null);
         }
       } catch (error) {
@@ -101,6 +104,7 @@ export function useTarotReading() {
     dispatch({
       type: TAROT_ACTIONS.RESET_READING,
     });
+
     showToast({
       type: "info",
       title: "Reading reset",
@@ -111,6 +115,7 @@ export function useTarotReading() {
   // Retry loading the tarot deck
   function retryLoading() {
     setDeck([]);
+    setDeckSource(null);
     resetReading();
     setError(null);
     setIsLoading(true);
@@ -121,6 +126,7 @@ export function useTarotReading() {
   return {
     deck,
     deckSize: deck.length,
+    deckSource,
     drawnCards,
     hasReading,
     isLoading,

@@ -11,6 +11,7 @@ function ReadingSection({
   isLoading,
   error,
   deckSize,
+  deckSource,
   canDraw,
   onDraw,
   onReset,
@@ -35,6 +36,7 @@ function ReadingSection({
         isLoading={isLoading}
         error={error}
         deckSize={deckSize}
+        deckSource={deckSource}
         onRetry={onRetry}
       />
 
@@ -45,6 +47,12 @@ function ReadingSection({
               .join(", ")}.`
           : ""}
       </p>
+
+      {!isLoading && !error && deckSource === "local" && (
+        <p role="status" className="mb-4 text-center text-xs text-muted">
+          Using the locally bundled tarot deck.
+        </p>
+      )}
 
       {isLoading && !hasReading ? (
         <ReadingSkeleton />

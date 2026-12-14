@@ -18,6 +18,30 @@ function isValidCard(card) {
   );
 }
 
+export function parseTarotDeck(data) {
+  if (!Array.isArray(data?.cards)) {
+    throw new Error("Invalid tarot deck structure.");
+  }
+
+  if (data.cards.length !== TAROT_DECK_SIZE) {
+    throw new Error("The tarot deck is incomplete.");
+  }
+
+  if (!data.cards.every(isValidCard)) {
+    throw new Error("Invalid tarot card data.");
+  }
+
+  const cards = data.cards.map(normalizeCard);
+
+  const uniqueIds = new Set(cards.map((card) => card.id));
+
+  if (uniqueIds.size !== TAROT_DECK_SIZE) {
+    throw new Error("Duplicate tarot cards detected.");
+  }
+
+  return cards;
+}
+
 export async function getTarotCards({ signal } = {}) {
   const controller = new AbortController();
 
@@ -50,27 +74,7 @@ export async function getTarotCards({ signal } = {}) {
 
     const data = await response.json();
 
-    if (!Array.isArray(data.cards)) {
-      throw new Error("Invalid tarot API response.");
-    }
-
-    if (data.cards.length !== TAROT_DECK_SIZE) {
-      throw new Error("The tarot deck is incomplete.");
-    }
-
-    if (!data.cards.every(isValidCard)) {
-      throw new Error("Invalid tarot card data.");
-    }
-
-    const cards = data.cards.map(normalizeCard);
-
-    const uniqueIds = new Set(cards.map((card) => card.id));
-
-    if (uniqueIds.size !== TAROT_DECK_SIZE) {
-      throw new Error("Duplicate tarot cards detected.");
-    }
-
-    return cards;
+    return parseTarotDeck(data);
   } catch (error) {
     if (error.name === "AbortError" && !signal?.aborted) {
       throw new Error("The tarot API request timed out.", { cause: error });

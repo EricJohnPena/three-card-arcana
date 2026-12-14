@@ -33,6 +33,7 @@ function TarotCardImage({ card }) {
             card.isReversed ? "tarot-artwork-reversed" : ""
           }`}
           decoding="async"
+          loading="lazy"
           onError={() => setFailedImage(imageUrl)}
         />
       )}
