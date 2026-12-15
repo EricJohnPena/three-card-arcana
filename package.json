@@ -1,7 +1,7 @@
 {
   "name": "three-card-arcana",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -15,10 +15,10 @@
     "build:analyze": "vite build --mode analyze",
     "dev:full": "vercel dev --listen 3000",
     "test:e2e": "npm run build && playwright test",
-  "test:e2e:ui": "npm run build && playwright test --ui",
-  "test:e2e:headed": "npm run build && playwright test --headed",
-  "test:e2e:report": "playwright show-report",
-  "check:full": "npm run check && npm run test:e2e"
+    "test:e2e:ui": "npm run build && playwright test --ui",
+    "test:e2e:headed": "npm run build && playwright test --headed",
+    "test:e2e:report": "playwright show-report",
+    "check:full": "npm run check && npm run test:e2e"
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.3.1",
