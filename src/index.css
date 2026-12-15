@@ -265,3 +265,25 @@
     @apply bg-gold text-midnight;
   }
 }
+
+@keyframes ai-reading-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ai-reading-reveal {
+  animation: ai-reading-reveal 450ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-reading-reveal {
+    animation: none;
+  }
+}

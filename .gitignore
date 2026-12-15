@@ -38,3 +38,10 @@ dist/
 
 # Test coverage
 coverage/
+.vercel
+.env*
+
+# Playwright
+playwright-report/
+test-results/
+playwright/.cache/

@@ -28,19 +28,19 @@ describe("ReadingControls", () => {
 
     expect(
       screen.getByRole("button", {
-        name: "Draw Your Cards",
+        name: /^draw your cards$/i,
       }),
     ).toBeEnabled();
   });
 
-  it("disables reset before drawing", () => {
+  it("hides reset before drawing", () => {
     renderControls();
 
     expect(
-      screen.getByRole("button", {
-        name: "Reset Reading",
+      screen.queryByRole("button", {
+        name: /^reset reading$/i,
       }),
-    ).toBeDisabled();
+    ).not.toBeInTheDocument();
   });
 
   it("changes the label after drawing", () => {
@@ -50,7 +50,7 @@ describe("ReadingControls", () => {
 
     expect(
       screen.getByRole("button", {
-        name: "Draw Again",
+        name: /^draw again$/i,
       }),
     ).toBeInTheDocument();
   });
@@ -62,7 +62,7 @@ describe("ReadingControls", () => {
 
     expect(
       screen.getByRole("button", {
-        name: "Reset Reading",
+        name: /^reset reading$/i,
       }),
     ).toBeEnabled();
   });
@@ -75,7 +75,35 @@ describe("ReadingControls", () => {
 
     expect(
       screen.getByRole("button", {
-        name: "Preparing Deck...",
+        name: /^preparing deck\.\.\.$/i,
+      }),
+    ).toBeDisabled();
+  });
+
+  it("hides reset during loading when no reading exists", () => {
+    renderControls({
+      hasReading: false,
+      isLoading: true,
+      canDraw: false,
+    });
+
+    expect(
+      screen.queryByRole("button", {
+        name: /^reset reading$/i,
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("disables reset during loading when a reading exists", () => {
+    renderControls({
+      hasReading: true,
+      isLoading: true,
+      canDraw: false,
+    });
+
+    expect(
+      screen.getByRole("button", {
+        name: /^reset reading$/i,
       }),
     ).toBeDisabled();
   });
@@ -87,7 +115,7 @@ describe("ReadingControls", () => {
 
     await user.click(
       screen.getByRole("button", {
-        name: "Draw Your Cards",
+        name: /^draw your cards$/i,
       }),
     );
 
@@ -103,7 +131,7 @@ describe("ReadingControls", () => {
 
     await user.click(
       screen.getByRole("button", {
-        name: "Reset Reading",
+        name: /^reset reading$/i,
       }),
     );
 

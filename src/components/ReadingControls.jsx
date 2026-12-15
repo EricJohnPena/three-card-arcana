@@ -1,4 +1,4 @@
-import { Sparkles, RotateCcw, LoaderCircle } from "lucide-react";
+import { Sparkles, LoaderCircle } from "lucide-react";
 
 import Button from "./common/Button";
 
@@ -25,15 +25,11 @@ function ReadingControls({ hasReading, canDraw, isLoading, onDraw, onReset }) {
         {drawButtonLabel}
       </Button>
 
-      <Button
-        variant="secondary"
-        onClick={onReset}
-        disabled={!hasReading || isLoading}
-        className="w-full sm:w-auto"
-      >
-        <RotateCcw size={16} aria-hidden="true" />
-        Reset Reading
-      </Button>
+      {hasReading && (
+        <Button variant="secondary" onClick={onReset} disabled={isLoading}>
+          Reset reading
+        </Button>
+      )}
     </div>
   );
 }

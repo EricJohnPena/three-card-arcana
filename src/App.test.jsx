@@ -72,37 +72,101 @@ describe("Three-Card Arcana", () => {
 
     renderWithProviders(<App />);
 
+    // Wait until the tarot deck is ready.
     await waitFor(() => {
       expect(
         screen.getByRole("button", {
-          name: "Draw Your Cards",
+          name: /^draw your cards$/i,
         }),
       ).toBeEnabled();
     });
 
+    // Verify the initial empty state.
+    expect(screen.getByText("Your deck awaits")).toBeInTheDocument();
+
+    expect(
+      screen.queryByRole("button", {
+        name: /^reset reading$/i,
+      }),
+    ).not.toBeInTheDocument();
+
+    // Draw three tarot cards.
     await user.click(
       screen.getByRole("button", {
-        name: "Draw Your Cards",
+        name: /^draw your cards$/i,
       }),
     );
 
-    await user.click(
+    // Verify that a reading was successfully created.
+    expect(
       await screen.findByRole("button", {
-        name: "Reset Reading",
+        name: /^copy reading$/i,
       }),
-    );
+    ).toBeInTheDocument();
 
     expect(
       screen.getByRole("button", {
-        name: "Draw Your Cards",
+        name: /^draw again$/i,
       }),
     ).toBeEnabled();
 
     expect(
-      screen.queryByRole("button", {
-        name: "Copy Reading",
+      screen.getByRole("heading", {
+        name: /beyond the cards/i,
       }),
-    ).not.toBeInTheDocument();
+    ).toBeInTheDocument();
+
+    expect(screen.queryByText("Your deck awaits")).not.toBeInTheDocument();
+
+    const resetButton = screen.getByRole("button", {
+      name: /^reset reading$/i,
+    });
+
+    expect(resetButton).toBeEnabled();
+
+    // Reset the active reading.
+    await user.click(resetButton);
+
+    // Verify that the application returns to its initial state.
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", {
+          name: /^draw your cards$/i,
+        }),
+      ).toBeEnabled();
+
+      expect(
+        screen.queryByRole("button", {
+          name: /^reset reading$/i,
+        }),
+      ).not.toBeInTheDocument();
+
+      expect(
+        screen.queryByRole("button", {
+          name: /^copy reading$/i,
+        }),
+      ).not.toBeInTheDocument();
+
+      expect(
+        screen.queryByRole("button", {
+          name: /^share reading$/i,
+        }),
+      ).not.toBeInTheDocument();
+
+      expect(
+        screen.queryByRole("heading", {
+          name: /beyond the cards/i,
+        }),
+      ).not.toBeInTheDocument();
+
+      expect(
+        screen.queryByRole("link", {
+          name: /explore personalized ai reading/i,
+        }),
+      ).not.toBeInTheDocument();
+
+      expect(screen.getByText("Your deck awaits")).toBeInTheDocument();
+    });
   });
 
   it("does not fetch the deck again when drawing", async () => {
