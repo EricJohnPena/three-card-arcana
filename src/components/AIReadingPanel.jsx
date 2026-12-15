@@ -51,11 +51,13 @@ export default function AIReadingPanel({ cards }) {
 
   return (
     <section
+      id="ai-reading"
+      tabIndex={-1}
       aria-labelledby={headingId}
       className="
         relative mt-10 overflow-hidden
         rounded-2xl border border-arcane-border
-        bg-arcana p-5 sm:p-8
+        bg-arcana p-5 sm:p-8 scroll-mt-24
       "
     >
       <header className="mb-8 space-y-3 text-center">

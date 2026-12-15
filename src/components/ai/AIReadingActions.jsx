@@ -15,9 +15,17 @@ export default function AIReadingActions({ reading, cards }) {
     try {
       await navigator.clipboard.writeText(formattedReading);
 
-      showToast("AI reading copied to clipboard.", { type: "success" });
+      showToast({
+        type: "success",
+        title: "AI reading copied",
+        message: "Your personalized interpretation is ready to share.",
+      });
     } catch {
-      showToast("Unable to copy your reading.", { type: "error" });
+      showToast({
+        type: "error",
+        title: "Unable to copy AI reading",
+        message: "You can select and copy the interpretation manually.",
+      });
     }
   }
 
@@ -32,12 +40,23 @@ export default function AIReadingActions({ reading, cards }) {
         title: reading.title,
         text: formattedReading,
       });
+
+      showToast({
+        type: "success",
+        title: "Reading shared",
+        message:
+          "Your personalized interpretation was sent to the share service.",
+      });
     } catch (error) {
       if (error.name === "AbortError") {
         return;
       }
 
-      showToast("Unable to share your reading.", { type: "error" });
+      showToast({
+        type: "error",
+        title: "Unable to share AI reading",
+        message: "Try copying your interpretation instead.",
+      });
     }
   }
 

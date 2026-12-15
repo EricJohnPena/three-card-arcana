@@ -72,35 +72,54 @@ describe("Three-Card Arcana", () => {
 
     renderWithProviders(<App />);
 
+    // Wait until the tarot deck is ready.
     await waitFor(() => {
       expect(
         screen.getByRole("button", {
-          name: "Draw Your Cards",
+          name: /^draw your cards$/i,
         }),
       ).toBeEnabled();
     });
 
+    // Verify the initial empty state.
+    expect(screen.getByText("Your deck awaits")).toBeInTheDocument();
+
+    expect(
+      screen.queryByRole("button", {
+        name: /^reset reading$/i,
+      }),
+    ).not.toBeInTheDocument();
+
+    // Draw three tarot cards.
     await user.click(
       screen.getByRole("button", {
-        name: "Draw Your Cards",
+        name: /^draw your cards$/i,
       }),
     );
 
     // Verify that a reading was successfully created.
     expect(
       await screen.findByRole("button", {
-        name: "Copy Reading",
+        name: /^copy reading$/i,
       }),
     ).toBeInTheDocument();
 
     expect(
       screen.getByRole("button", {
-        name: "Draw Again",
+        name: /^draw again$/i,
       }),
     ).toBeEnabled();
 
+    expect(
+      screen.getByRole("heading", {
+        name: /beyond the cards/i,
+      }),
+    ).toBeInTheDocument();
+
+    expect(screen.queryByText("Your deck awaits")).not.toBeInTheDocument();
+
     const resetButton = screen.getByRole("button", {
-      name: "Reset Reading",
+      name: /^reset reading$/i,
     });
 
     expect(resetButton).toBeEnabled();
@@ -112,33 +131,41 @@ describe("Three-Card Arcana", () => {
     await waitFor(() => {
       expect(
         screen.getByRole("button", {
-          name: "Draw Your Cards",
+          name: /^draw your cards$/i,
         }),
       ).toBeEnabled();
 
       expect(
-        screen.getByRole("button", {
-          name: "Reset Reading",
-        }),
-      ).toBeDisabled();
-
-      expect(
         screen.queryByRole("button", {
-          name: "Copy Reading",
+          name: /^reset reading$/i,
         }),
       ).not.toBeInTheDocument();
 
       expect(
         screen.queryByRole("button", {
-          name: "Share Reading",
+          name: /^copy reading$/i,
+        }),
+      ).not.toBeInTheDocument();
+
+      expect(
+        screen.queryByRole("button", {
+          name: /^share reading$/i,
         }),
       ).not.toBeInTheDocument();
 
       expect(
         screen.queryByRole("heading", {
-          name: "AI-enhanced reading",
+          name: /beyond the cards/i,
         }),
       ).not.toBeInTheDocument();
+
+      expect(
+        screen.queryByRole("link", {
+          name: /explore personalized ai reading/i,
+        }),
+      ).not.toBeInTheDocument();
+
+      expect(screen.getByText("Your deck awaits")).toBeInTheDocument();
     });
   });
 

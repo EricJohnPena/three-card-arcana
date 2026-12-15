@@ -36,6 +36,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
+
   if (originalShareDescriptor) {
     Object.defineProperty(navigator, "share", originalShareDescriptor);
   } else {
@@ -66,7 +68,7 @@ describe("AIReadingActions", () => {
 
     await user.click(
       screen.getByRole("button", {
-        name: /copy reading/i,
+        name: /^copy reading$/i,
       }),
     );
 
@@ -74,7 +76,13 @@ describe("AIReadingActions", () => {
       expect.stringContaining(reading.title),
     );
 
-    expect(showToast).toHaveBeenCalled();
+    await waitFor(() => {
+      expect(showToast).toHaveBeenCalledWith({
+        type: "success",
+        title: "AI reading copied",
+        message: "Your personalized interpretation is ready to share.",
+      });
+    });
   });
 
   it("uses native sharing when available", async () => {
@@ -86,13 +94,22 @@ describe("AIReadingActions", () => {
 
     await user.click(
       screen.getByRole("button", {
-        name: /share reading/i,
+        name: /^share reading$/i,
       }),
     );
 
     expect(share).toHaveBeenCalledWith({
       title: reading.title,
       text: expect.stringContaining(reading.summary),
+    });
+
+    await waitFor(() => {
+      expect(showToast).toHaveBeenCalledWith({
+        type: "success",
+        title: "Reading shared",
+        message:
+          "Your personalized interpretation was sent to the share service.",
+      });
     });
   });
 
@@ -105,11 +122,23 @@ describe("AIReadingActions", () => {
 
     await user.click(
       screen.getByRole("button", {
-        name: /share reading/i,
+        name: /^share reading$/i,
       }),
     );
 
     expect(writeText).toHaveBeenCalledOnce();
+
+    expect(writeText).toHaveBeenCalledWith(
+      expect.stringContaining(reading.title),
+    );
+
+    await waitFor(() => {
+      expect(showToast).toHaveBeenCalledWith({
+        type: "success",
+        title: "AI reading copied",
+        message: "Your personalized interpretation is ready to share.",
+      });
+    });
   });
 
   it("handles clipboard failures", async () => {
@@ -121,29 +150,57 @@ describe("AIReadingActions", () => {
 
     await user.click(
       screen.getByRole("button", {
-        name: /copy reading/i,
+        name: /^copy reading$/i,
       }),
     );
 
     await waitFor(() => {
-      expect(showToast).toHaveBeenCalledWith("Unable to copy your reading.", {
+      expect(showToast).toHaveBeenCalledWith({
         type: "error",
+        title: "Unable to copy AI reading",
+        message: "You can select and copy the interpretation manually.",
       });
     });
   });
 
-  it("does not show an error when sharing is cancelled", async () => {
-    mockShare(
-      vi.fn().mockRejectedValue(new DOMException("Cancelled", "AbortError")),
-    );
+  it("handles native sharing failures", async () => {
+    const share = vi.fn().mockRejectedValue(new Error("Sharing failed"));
+
+    mockShare(share);
 
     const user = renderActions();
 
     await user.click(
       screen.getByRole("button", {
-        name: /share reading/i,
+        name: /^share reading$/i,
       }),
     );
+
+    await waitFor(() => {
+      expect(showToast).toHaveBeenCalledWith({
+        type: "error",
+        title: "Unable to share AI reading",
+        message: "Try copying your interpretation instead.",
+      });
+    });
+  });
+
+  it("does not show an error when sharing is cancelled", async () => {
+    const share = vi
+      .fn()
+      .mockRejectedValue(new DOMException("Cancelled", "AbortError"));
+
+    mockShare(share);
+
+    const user = renderActions();
+
+    await user.click(
+      screen.getByRole("button", {
+        name: /^share reading$/i,
+      }),
+    );
+
+    expect(share).toHaveBeenCalledOnce();
 
     expect(showToast).not.toHaveBeenCalled();
   });

@@ -40,6 +40,12 @@ function ReadingActions({ reading }) {
         title: "My Three-Card Arcana Reading",
         text: formatReading(reading),
       });
+
+      showToast({
+        type: "success",
+        title: "Reading shared",
+        message: "Your tarot reading is ready to share.",
+      });
     } catch (error) {
       if (error.name === "AbortError") {
         return;
