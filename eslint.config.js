@@ -59,4 +59,15 @@ export default defineConfig([
       "react-refresh/only-export-components": "off",
     },
   },
+
+  // Playwright E2E tests
+  {
+    files: ["e2e/**/*.js"],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+        ...globals.browser,
+      },
+    },
+  },
 ]);
