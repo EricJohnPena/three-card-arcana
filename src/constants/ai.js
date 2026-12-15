@@ -10,24 +10,38 @@ export const AI_READING_CATEGORIES = Object.freeze([
   {
     value: "general",
     label: "General",
+    description: "Overall guidance",
+    exampleQuestion: "What should I focus on right now?",
   },
   {
     value: "love",
     label: "Love",
+    description: "Relationships and connections",
+    exampleQuestion: "How can I build healthier relationships?",
   },
   {
     value: "career",
     label: "Career",
+    description: "Work and professional growth",
+    exampleQuestion: "What should I consider in my career journey?",
   },
   {
     value: "finances",
     label: "Finances",
+    description: "Financial habits and priorities",
+    exampleQuestion: "How can I develop healthier financial habits?",
   },
   {
-    value: "personal_growth",
+    value: "personal-growth",
     label: "Personal Growth",
+    description: "Self-discovery and development",
+    exampleQuestion: "What personal patterns should I reflect on?",
   },
 ]);
+
+export function getAIReadingCategory(value) {
+  return AI_READING_CATEGORIES.find((category) => category.value === value);
+}
 
 export const AI_READING_STATUS = Object.freeze({
   IDLE: "idle",

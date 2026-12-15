@@ -1,111 +1,108 @@
-import { Sparkles } from "lucide-react";
+import { useId, useState } from "react";
 
-import Button from "./common/Button";
+import { Sparkles } from "lucide-react";
 
 import { useAIReading } from "../hooks/useAIReading";
 
 import { DEFAULT_AI_CATEGORY } from "../constants/ai";
 
+import AIReadingForm from "./ai/AIReadingForm";
+
+import AIReadingSkeleton from "./ai/AIReadingSkeleton";
+
+import AIReadingError from "./ai/AIReadingError";
+
+import AIReadingResult from "./ai/AIReadingResult";
+
 export default function AIReadingPanel({ cards }) {
-  const { reading, error, isLoading, isError, generate, cancel } =
+  const headingId = useId();
+
+  const [category, setCategory] = useState(DEFAULT_AI_CATEGORY);
+
+  const [question, setQuestion] = useState("");
+
+  const { reading, error, isLoading, isError, generate, reset, cancel } =
     useAIReading();
+
+  function handleCategoryChange(value) {
+    if (isLoading || value === category) {
+      return;
+    }
+
+    setCategory(value);
+    reset();
+  }
+
+  function handleQuestionChange(value) {
+    if (isLoading || value === question) {
+      return;
+    }
+
+    setQuestion(value);
+    reset();
+  }
 
   function handleGenerate() {
     void generate(cards, {
-      category: DEFAULT_AI_CATEGORY,
-      question: "",
+      category,
+      question,
     });
   }
 
   return (
     <section
-      aria-labelledby="ai-reading-title"
-      className="arcana-panel mt-8 rounded-xl border border-arcane-border p-6"
+      aria-labelledby={headingId}
+      className="
+        relative mt-10 overflow-hidden
+        rounded-2xl border border-arcane-border
+        bg-arcana p-5 sm:p-8
+      "
     >
-      <div className="mb-4 flex items-center gap-3">
-        <Sparkles className="text-gold" aria-hidden="true" />
-
-        <h2 id="ai-reading-title" className="font-display text-xl text-gold">
-          AI-enhanced reading
-        </h2>
-      </div>
-
-      <p className="mb-6 text-sm text-muted">
-        Explore a personalized interpretation of your three-card spread.
-      </p>
-
-      <div className="flex flex-wrap gap-3">
-        <Button onClick={handleGenerate} disabled={isLoading}>
-          {isLoading
-            ? "Generating reading..."
-            : reading
-              ? "Generate again"
-              : "Generate AI reading"}
-        </Button>
-
-        {isLoading && (
-          <Button variant="secondary" onClick={cancel}>
-            Cancel
-          </Button>
-        )}
-      </div>
-
-      {isLoading && (
-        <p role="status" className="mt-4 text-sm text-muted">
-          Your interpretation is being prepared.
-        </p>
-      )}
-
-      {isError && (
-        <div
-          role="alert"
-          className="mt-6 rounded-lg border border-red-500/30 p-4"
-        >
-          <p className="text-sm text-red-300">{error?.message}</p>
-
-          <p className="mt-2 text-sm text-muted">
-            Your traditional reading remains available.
-          </p>
+      <header className="mb-8 space-y-3 text-center">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-gold/30 bg-gold/5">
+          <Sparkles size={28} className="text-gold" aria-hidden="true" />
         </div>
-      )}
+
+        <p className="text-xs uppercase tracking-widest text-gold">
+          The next chapter
+        </p>
+
+        <h2
+          id={headingId}
+          className="font-display text-2xl text-gold sm:text-3xl"
+        >
+          Beyond the Cards
+        </h2>
+
+        <p className="mx-auto max-w-xl text-sm leading-relaxed text-muted">
+          Explore a more personalized interpretation of your three-card spread
+          with AI-enhanced insights.
+        </p>
+      </header>
+
+      <AIReadingForm
+        category={category}
+        question={question}
+        onCategoryChange={handleCategoryChange}
+        onQuestionChange={handleQuestionChange}
+        onGenerate={handleGenerate}
+        onCancel={cancel}
+        isLoading={isLoading}
+        hasResult={Boolean(reading)}
+      />
+
+      {isLoading && <AIReadingSkeleton />}
+
+      {isError && <AIReadingError error={error} onRetry={handleGenerate} />}
 
       {reading && (
-        <article className="mt-6 space-y-5">
-          <p className="text-xs uppercase tracking-widest text-muted">
-            {reading.source === "ai"
-              ? "AI-generated interpretation"
-              : "Demo interpretation"}
+        <>
+          <p role="status" className="sr-only">
+            Your personalized reading is ready.
           </p>
 
-          <h3 className="font-display text-2xl text-gold">{reading.title}</h3>
-
-          <p className="whitespace-pre-line leading-relaxed text-moonlight">
-            {reading.summary}
-          </p>
-
-          <div className="rounded-lg bg-twilight p-4">
-            <h4 className="mb-2 font-semibold text-gold">Guidance</h4>
-
-            <p className="whitespace-pre-line text-moonlight">
-              {reading.guidance}
-            </p>
-          </div>
-
-          <div className="rounded-lg bg-twilight p-4">
-            <h4 className="mb-2 font-semibold text-gold">
-              Reflection question
-            </h4>
-
-            <p className="italic text-moonlight">
-              {reading.reflectionQuestion}
-            </p>
-          </div>
-
-          <p className="text-xs text-muted">
-            For entertainment and personal reflection. AI-generated content may
-            contain inaccuracies.
-          </p>
-        </article>
+          <AIReadingResult reading={reading} cards={cards} />
+        </>
       )}
     </section>
   );
