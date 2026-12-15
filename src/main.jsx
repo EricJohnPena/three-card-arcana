@@ -16,12 +16,17 @@ import ErrorBoundary from "./components/common/ErrorBoundary";
 
 import ToastProvider from "./context/ToastProvider";
 
+import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/react";
+
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <ErrorBoundary>
       <ToastProvider>
         <TarotProvider>
           <App />
+          <Analytics />
+          <SpeedInsights />
         </TarotProvider>
       </ToastProvider>
     </ErrorBoundary>
