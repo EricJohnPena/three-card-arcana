@@ -4,6 +4,7 @@ import TarotSpread from "../TarotSpread";
 import ReadingControls from "../ReadingControls";
 import ReadingResult from "../ReadingResult";
 import ReadingSkeleton from "../ReadingSkeleton";
+import AIReadingPanel from "../AIReadingPanel";
 
 function ReadingSection({
   drawnCards,
@@ -68,7 +69,17 @@ function ReadingSection({
         onReset={onReset}
       />
       {hasReading && reading && (
-        <ReadingResult key={readingVersion} reading={reading} />
+        <ReadingResult
+          key={`reading-result-${readingVersion}`}
+          reading={reading}
+        />
+      )}
+
+      {hasReading && (
+        <AIReadingPanel
+          key={`ai-reading-${readingVersion}`}
+          cards={drawnCards}
+        />
       )}
 
       <p className="mx-auto mt-6 max-w-md text-center text-xs leading-relaxed text-muted">

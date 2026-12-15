@@ -86,23 +86,60 @@ describe("Three-Card Arcana", () => {
       }),
     );
 
-    await user.click(
+    // Verify that a reading was successfully created.
+    expect(
       await screen.findByRole("button", {
-        name: "Reset Reading",
+        name: "Copy Reading",
       }),
-    );
+    ).toBeInTheDocument();
 
     expect(
       screen.getByRole("button", {
-        name: "Draw Your Cards",
+        name: "Draw Again",
       }),
     ).toBeEnabled();
 
-    expect(
-      screen.queryByRole("button", {
-        name: "Copy Reading",
-      }),
-    ).not.toBeInTheDocument();
+    const resetButton = screen.getByRole("button", {
+      name: "Reset Reading",
+    });
+
+    expect(resetButton).toBeEnabled();
+
+    // Reset the active reading.
+    await user.click(resetButton);
+
+    // Verify that the application returns to its initial state.
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", {
+          name: "Draw Your Cards",
+        }),
+      ).toBeEnabled();
+
+      expect(
+        screen.getByRole("button", {
+          name: "Reset Reading",
+        }),
+      ).toBeDisabled();
+
+      expect(
+        screen.queryByRole("button", {
+          name: "Copy Reading",
+        }),
+      ).not.toBeInTheDocument();
+
+      expect(
+        screen.queryByRole("button", {
+          name: "Share Reading",
+        }),
+      ).not.toBeInTheDocument();
+
+      expect(
+        screen.queryByRole("heading", {
+          name: "AI-enhanced reading",
+        }),
+      ).not.toBeInTheDocument();
+    });
   });
 
   it("does not fetch the deck again when drawing", async () => {
