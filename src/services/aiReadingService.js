@@ -7,6 +7,8 @@ import {
   aiReadingErrorResponseSchema,
 } from "../schemas/aiReadingResponseSchema";
 
+import { parseRetryAfter } from "../utils/parseRetryAfter";
+
 function getErrorMessage(code, status) {
   if (status === 429) {
     return "The AI usage limit has been reached. " + "Please try again later.";
@@ -49,7 +51,9 @@ export async function requestAIReading(
   if (signal?.aborted) {
     controller.abort();
   } else {
-    signal?.addEventListener("abort", forwardAbort, { once: true });
+    signal?.addEventListener("abort", forwardAbort, {
+      once: true,
+    });
   }
 
   const timeoutId = setTimeout(() => {
@@ -83,22 +87,24 @@ export async function requestAIReading(
       throw new DOMException("Request aborted.", "AbortError");
     }
 
+    // Handle unsuccessful HTTP responses.
     if (!response.ok) {
-      const parsed = aiReadingErrorResponseSchema.safeParse(body);
+      const parsedError = aiReadingErrorResponseSchema.safeParse(body);
 
-      const code = parsed.success
-        ? parsed.data.error.code
-        : response.status === 429
-          ? "AI_RATE_LIMIT"
-          : "AI_REQUEST_FAILED";
+      const code = parsedError.success
+        ? parsedError.data.error.code
+        : "AI_REQUEST_FAILED";
+
+      const retryAfter = parseRetryAfter(response.headers.get("Retry-After"));
 
       throw new AIReadingError(getErrorMessage(code, response.status), {
         code,
         status: response.status,
-        retryAfter: response.headers.get("Retry-After"),
+        retryAfter,
       });
     }
 
+    // Validate successful API responses.
     const parsed = aiReadingResponseSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -111,6 +117,7 @@ export async function requestAIReading(
       );
     }
 
+    // Ensure the returned category matches the request.
     if (parsed.data.data.category !== payload.category) {
       throw new AIReadingError(
         "The reading category does not match your request.",

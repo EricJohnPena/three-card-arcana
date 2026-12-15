@@ -6,6 +6,10 @@ import { requestAIReading } from "../services/aiReadingService";
 
 import { createAIReadingRequest } from "../utils/createAIReadingRequest";
 
+import { useCooldown } from "./useCooldown";
+
+import { AI_RATE_LIMIT_CODES, AI_ERROR_MESSAGES } from "../constants/aiErrors";
+
 const INITIAL_STATE = {
   status: AI_READING_STATUS.IDLE,
   reading: null,
@@ -18,6 +22,8 @@ export function useAIReading({ request = requestAIReading } = {}) {
   const controllerRef = useRef(null);
 
   const requestIdRef = useRef(0);
+
+  const { remainingSeconds, isCoolingDown, startCooldown } = useCooldown();
 
   const reset = useCallback(() => {
     requestIdRef.current += 1;
@@ -33,6 +39,11 @@ export function useAIReading({ request = requestAIReading } = {}) {
     async (cards, options = {}) => {
       // Prevent duplicate concurrent requests.
       if (controllerRef.current) {
+        return null;
+      }
+
+      // Prevent network requests during a cooldown.
+      if (isCoolingDown) {
         return null;
       }
 
@@ -67,6 +78,7 @@ export function useAIReading({ request = requestAIReading } = {}) {
           signal: controller.signal,
         });
 
+        // Ignore stale or cancelled requests.
         if (requestId !== requestIdRef.current || controller.signal.aborted) {
           return null;
         }
@@ -79,6 +91,7 @@ export function useAIReading({ request = requestAIReading } = {}) {
 
         return reading;
       } catch (error) {
+        // Ignore errors from stale or cancelled requests.
         if (requestId !== requestIdRef.current || controller.signal.aborted) {
           return null;
         }
@@ -88,6 +101,21 @@ export function useAIReading({ request = requestAIReading } = {}) {
 
           return null;
         }
+
+        // Start a cooldown when the server rejects
+        // a request because of a usage limit.
+        if (error.status === 429 || AI_RATE_LIMIT_CODES.includes(error.code)) {
+          startCooldown(error.retryAfter ?? 60);
+        }
+
+        // Preserve the structured error while providing
+        // a user-friendly message.
+        const message =
+          AI_ERROR_MESSAGES[error.code] ||
+          error.message ||
+          "Unable to generate an AI reading.";
+
+        error.message = message;
 
         setState({
           status: AI_READING_STATUS.ERROR,
@@ -102,7 +130,7 @@ export function useAIReading({ request = requestAIReading } = {}) {
         }
       }
     },
-    [request],
+    [request, isCoolingDown, startCooldown],
   );
 
   useEffect(() => {
@@ -123,6 +151,10 @@ export function useAIReading({ request = requestAIReading } = {}) {
     isSuccess: state.status === AI_READING_STATUS.SUCCESS,
 
     isError: state.status === AI_READING_STATUS.ERROR,
+
+    remainingSeconds,
+
+    isCoolingDown,
 
     generate,
 

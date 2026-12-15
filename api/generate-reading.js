@@ -6,13 +6,15 @@ import {
 
 import { validateReadingRequest } from "../server/utils/validateReadingRequest.js";
 
-import { READING_LIMITS } from "../server/constants/reading.js";
+import { readJsonBody } from "../server/utils/readJsonBody.js";
 
 import { AIServiceError } from "../server/errors/AIServiceError.js";
 
 import { generateAIReading } from "../server/services/aiReadingService.js";
 
 import { generateMockReading } from "../server/services/mockReadingService.js";
+
+import { enforceRateLimits } from "../server/services/rateLimitService.js";
 
 export default {
   async fetch(request) {
@@ -35,26 +37,10 @@ export default {
     }
 
     try {
-      const rawBody = await request.text();
+      // Safely read and parse the request body.
+      const body = await readJsonBody(request);
 
-      const bodySize = new TextEncoder().encode(rawBody).byteLength;
-
-      if (bodySize > READING_LIMITS.REQUEST_BYTES) {
-        return errorResponse(
-          "Request payload is too large.",
-          413,
-          "PAYLOAD_TOO_LARGE",
-        );
-      }
-
-      let body;
-
-      try {
-        body = JSON.parse(rawBody);
-      } catch {
-        return errorResponse("Invalid JSON request body.", 400, "INVALID_JSON");
-      }
-
+      // Validate the request data.
       const validation = validateReadingRequest(body);
 
       if (!validation.valid) {
@@ -63,24 +49,25 @@ export default {
 
       const aiEnabled = process.env.AI_ENABLED === "true";
 
+      // Mock readings do not consume AI provider tokens.
       if (!aiEnabled) {
         const reading = generateMockReading(validation.data);
 
         return successResponse(reading);
       }
 
+      // Enforce rate limits before contacting the AI provider.
+      await enforceRateLimits(request);
+
       const reading = await generateAIReading(validation.data);
 
+      // Record provider usage on the server.
       if (reading.usage) {
         console.info("AI reading generated:", {
           model: reading.model,
-
           promptVersion: reading.promptVersion,
-
           promptTokens: reading.usage.prompt_tokens,
-
           completionTokens: reading.usage.completion_tokens,
-
           totalTokens: reading.usage.total_tokens,
         });
       }
@@ -96,10 +83,10 @@ export default {
       });
     } catch (error) {
       if (error instanceof AIServiceError) {
-        console.warn("AI reading failed:", error.code);
+        console.warn("Reading request rejected:", error.code);
 
         const headers = error.retryAfter
-          ? { "Retry-After": error.retryAfter }
+          ? { "Retry-After": String(error.retryAfter) }
           : {};
 
         return errorResponse(error.message, error.status, error.code, headers);

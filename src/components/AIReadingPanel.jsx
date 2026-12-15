@@ -21,8 +21,17 @@ export default function AIReadingPanel({ cards }) {
 
   const [question, setQuestion] = useState("");
 
-  const { reading, error, isLoading, isError, generate, reset, cancel } =
-    useAIReading();
+  const {
+    reading,
+    error,
+    isLoading,
+    isError,
+    generate,
+    reset,
+    cancel,
+    remainingSeconds,
+    isCoolingDown,
+  } = useAIReading();
 
   function handleCategoryChange(value) {
     if (isLoading || value === category) {
@@ -91,6 +100,8 @@ export default function AIReadingPanel({ cards }) {
         onCancel={cancel}
         isLoading={isLoading}
         hasResult={Boolean(reading)}
+        isCoolingDown={isCoolingDown}
+        remainingSeconds={remainingSeconds}
       />
 
       {isLoading && <AIReadingSkeleton />}

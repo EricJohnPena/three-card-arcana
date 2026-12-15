@@ -1,7 +1,7 @@
 export class AIReadingError extends Error {
   constructor(
     message,
-    { code = "AI_REQUEST_FAILED", status = 0, retryAfter = null, cause } = {},
+    { code = "AI_REQUEST_FAILED", status, retryAfter = null, cause } = {},
   ) {
     super(message, { cause });
 

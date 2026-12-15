@@ -6,7 +6,10 @@ import healthHandler from "../../api/health.js";
 import readingHandler from "../../api/generate-reading.js";
 
 import { AIServiceError } from "../errors/AIServiceError.js";
+
 import { generateAIReading } from "../services/aiReadingService.js";
+
+import { enforceRateLimits } from "../services/rateLimitService.js";
 
 const BASE_URL = "http://localhost:3000";
 
@@ -15,10 +18,19 @@ vi.mock("../services/aiReadingService.js", () => ({
   generateAIReading: vi.fn(),
 }));
 
+// Mock the rate-limiting service to prevent real Redis requests.
+vi.mock("../services/rateLimitService.js", () => ({
+  enforceRateLimits: vi.fn(),
+}));
+
 // Reset the environment and mocks before every test.
 beforeEach(() => {
   vi.stubEnv("AI_ENABLED", "false");
+
   vi.resetAllMocks();
+
+  // Allow requests by default unless a test specifies otherwise.
+  vi.mocked(enforceRateLimits).mockResolvedValue(undefined);
 });
 
 // Restore environment variables after every test.
@@ -75,6 +87,7 @@ describe("GET /api/health", () => {
     const request = new Request(`${BASE_URL}/api/health`);
 
     const response = await healthHandler.fetch(request);
+
     const body = await response.json();
 
     expect(response.status).toBe(200);
@@ -110,9 +123,11 @@ describe("POST /api/generate-reading", () => {
   it("rejects unsupported content types", async () => {
     const request = new Request(`${BASE_URL}/api/generate-reading`, {
       method: "POST",
+
       headers: {
         "Content-Type": "text/plain",
       },
+
       body: "invalid content",
     });
 
@@ -124,13 +139,16 @@ describe("POST /api/generate-reading", () => {
   it("rejects malformed JSON", async () => {
     const request = new Request(`${BASE_URL}/api/generate-reading`, {
       method: "POST",
+
       headers: {
         "Content-Type": "application/json",
       },
+
       body: "{ invalid json",
     });
 
     const response = await readingHandler.fetch(request);
+
     const body = await response.json();
 
     expect(response.status).toBe(400);
@@ -140,9 +158,11 @@ describe("POST /api/generate-reading", () => {
   it("rejects oversized request bodies", async () => {
     const request = new Request(`${BASE_URL}/api/generate-reading`, {
       method: "POST",
+
       headers: {
         "Content-Type": "application/json",
       },
+
       body: JSON.stringify({
         question: "a".repeat(33000),
       }),
@@ -156,9 +176,11 @@ describe("POST /api/generate-reading", () => {
   it("rejects invalid reading data", async () => {
     const request = new Request(`${BASE_URL}/api/generate-reading`, {
       method: "POST",
+
       headers: {
         "Content-Type": "application/json",
       },
+
       body: JSON.stringify({
         category: "general",
         cards: [],
@@ -166,10 +188,14 @@ describe("POST /api/generate-reading", () => {
     });
 
     const response = await readingHandler.fetch(request);
+
     const body = await response.json();
 
     expect(response.status).toBe(400);
     expect(body.error.code).toBe("VALIDATION_ERROR");
+
+    expect(enforceRateLimits).not.toHaveBeenCalled();
+    expect(generateAIReading).not.toHaveBeenCalled();
   });
 
   it("returns a mock reading for valid data", async () => {
@@ -207,7 +233,9 @@ describe("AI reading endpoint integration", () => {
       promptVersion: "2.0.0",
     });
 
-    const response = await readingHandler.fetch(createAIReadingRequest());
+    const request = createAIReadingRequest();
+
+    const response = await readingHandler.fetch(request);
 
     const body = await response.json();
 
@@ -215,8 +243,18 @@ describe("AI reading endpoint integration", () => {
     expect(body.success).toBe(true);
     expect(body.data.source).toBe("ai");
 
+    expect(enforceRateLimits).toHaveBeenCalledOnce();
+
+    expect(enforceRateLimits).toHaveBeenCalledWith(request);
+
     expect(generateAIReading).toHaveBeenCalledOnce();
 
+    // Rate limiting must happen before AI generation.
+    expect(enforceRateLimits.mock.invocationCallOrder[0]).toBeLessThan(
+      generateAIReading.mock.invocationCallOrder[0],
+    );
+
+    // Provider metadata must remain on the server.
     expect(body.data).not.toHaveProperty("usage");
     expect(body.data).not.toHaveProperty("model");
     expect(body.data).not.toHaveProperty("promptVersion");
@@ -258,9 +296,11 @@ describe("AI reading endpoint integration", () => {
 
     const request = new Request(`${BASE_URL}/api/generate-reading`, {
       method: "POST",
+
       headers: {
         "Content-Type": "application/json",
       },
+
       body: JSON.stringify({
         category: "general",
         cards: [],
@@ -270,6 +310,9 @@ describe("AI reading endpoint integration", () => {
     const response = await readingHandler.fetch(request);
 
     expect(response.status).toBe(400);
+
+    expect(enforceRateLimits).not.toHaveBeenCalled();
+
     expect(generateAIReading).not.toHaveBeenCalled();
   });
 
@@ -296,5 +339,74 @@ describe("AI reading endpoint integration", () => {
     expect(body.success).toBe(false);
     expect(body.error.code).toBe(code);
     expect(body).not.toHaveProperty("data");
+  });
+
+  // ========================================
+  // Rate-limiting and security tests
+  // ========================================
+
+  it("rejects rate-limited requests before calling AI", async () => {
+    vi.stubEnv("AI_ENABLED", "true");
+
+    vi.mocked(enforceRateLimits).mockRejectedValueOnce(
+      new AIServiceError("Daily reading limit reached.", {
+        status: 429,
+        code: "IP_DAILY_LIMIT",
+        retryAfter: "3600",
+      }),
+    );
+
+    const response = await readingHandler.fetch(createAIReadingRequest());
+
+    const body = await response.json();
+
+    expect(response.status).toBe(429);
+    expect(body.success).toBe(false);
+    expect(body.error.code).toBe("IP_DAILY_LIMIT");
+
+    expect(response.headers.get("Retry-After")).toBe("3600");
+
+    expect(enforceRateLimits).toHaveBeenCalledOnce();
+
+    expect(generateAIReading).not.toHaveBeenCalled();
+  });
+
+  it("does not generate AI readings when Redis is unavailable", async () => {
+    vi.stubEnv("AI_ENABLED", "true");
+
+    vi.mocked(enforceRateLimits).mockRejectedValueOnce(
+      new AIServiceError("AI protection is unavailable.", {
+        status: 503,
+        code: "RATE_LIMIT_UNAVAILABLE",
+      }),
+    );
+
+    const response = await readingHandler.fetch(createAIReadingRequest());
+
+    const body = await response.json();
+
+    expect(response.status).toBe(503);
+    expect(body.success).toBe(false);
+    expect(body.error.code).toBe("RATE_LIMIT_UNAVAILABLE");
+
+    expect(enforceRateLimits).toHaveBeenCalledOnce();
+
+    expect(generateAIReading).not.toHaveBeenCalled();
+  });
+
+  it("does not consume AI quota in mock mode", async () => {
+    vi.stubEnv("AI_ENABLED", "false");
+
+    const response = await readingHandler.fetch(createAIReadingRequest());
+
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.success).toBe(true);
+    expect(body.data.source).toBe("mock");
+
+    expect(enforceRateLimits).not.toHaveBeenCalled();
+
+    expect(generateAIReading).not.toHaveBeenCalled();
   });
 });

@@ -143,7 +143,7 @@ describe("requestAIReading", () => {
     ).rejects.toMatchObject({
       code: "AI_RATE_LIMIT",
       status: 429,
-      retryAfter: "60",
+      retryAfter: 60,
     });
   });
 

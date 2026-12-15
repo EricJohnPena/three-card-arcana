@@ -1,10 +1,18 @@
 import { useId } from "react";
 
-import { Sparkles, LoaderCircle, Lightbulb } from "lucide-react";
+import {
+  Sparkles,
+  LoaderCircle,
+  Lightbulb,
+  Clock,
+  BookOpen,
+} from "lucide-react";
 
 import Button from "../common/Button";
 
 import ReadingCategorySelector from "./ReadingCategorySelector";
+
+import { formatCooldown } from "../../utils/formatCooldown";
 
 import {
   MAX_AI_QUESTION_LENGTH,
@@ -20,6 +28,8 @@ export default function AIReadingForm({
   onCancel,
   isLoading = false,
   hasResult = false,
+  isCoolingDown = false,
+  remainingSeconds = 0,
 }) {
   const questionId = useId();
 
@@ -31,10 +41,12 @@ export default function AIReadingForm({
 
   const isNearLimit = characterCount >= MAX_AI_QUESTION_LENGTH * 0.9;
 
+  const isGenerateDisabled = isLoading || isCoolingDown || isQuestionTooLong;
+
   function handleSubmit(event) {
     event.preventDefault();
 
-    if (isLoading || isQuestionTooLong) {
+    if (isGenerateDisabled) {
       return;
     }
 
@@ -134,27 +146,28 @@ export default function AIReadingForm({
         )}
       </div>
 
+      {/* Generation controls */}
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Button
-          type="submit"
-          disabled={isLoading || isQuestionTooLong}
-          className="flex-1"
-        >
+        <Button type="submit" disabled={isGenerateDisabled} className="flex-1">
           {isLoading ? (
             <LoaderCircle
               size={18}
               className="motion-safe:animate-spin"
               aria-hidden="true"
             />
+          ) : isCoolingDown ? (
+            <Clock size={18} aria-hidden="true" />
           ) : (
             <Sparkles size={18} aria-hidden="true" />
           )}
 
           {isLoading
             ? "Generating reading..."
-            : hasResult
-              ? "Generate another reading"
-              : "Generate personalized reading"}
+            : isCoolingDown
+              ? `Try again in ${formatCooldown(remainingSeconds)}`
+              : hasResult
+                ? "Generate another reading"
+                : "Generate personalized reading"}
         </Button>
 
         {isLoading && (
@@ -163,6 +176,51 @@ export default function AIReadingForm({
           </Button>
         )}
       </div>
+
+      {/* AI usage cooldown */}
+      {isCoolingDown && (
+        <div
+          className="
+            flex items-start gap-3 rounded-xl
+            border border-gold/20 bg-gold/5 p-4
+          "
+        >
+          <Clock
+            size={20}
+            className="mt-0.5 shrink-0 text-gold"
+            aria-hidden="true"
+          />
+
+          <div className="min-w-0 space-y-2">
+            <p className="text-sm font-medium text-gold">AI reading cooldown</p>
+
+            <p className="text-sm leading-relaxed text-muted">
+              Please wait before requesting another personalized interpretation.
+              Your traditional reading is still available.
+            </p>
+
+            <p
+              role="timer"
+              aria-live="off"
+              className="text-sm font-medium text-moonlight"
+            >
+              Available in {formatCooldown(remainingSeconds)}
+            </p>
+
+            <a
+              href="#traditional-reading"
+              className="
+                inline-flex min-h-11 items-center
+                gap-2 text-sm text-gold
+                hover:underline
+              "
+            >
+              <BookOpen size={16} className="shrink-0" aria-hidden="true" />
+              View traditional reading
+            </a>
+          </div>
+        </div>
+      )}
     </form>
   );
 }
