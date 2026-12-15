@@ -1,267 +1,801 @@
 # 🔮 Three-Card Arcana
 
-Three-Card Arcana is a web-based tarot reading application that allows users to explore the symbolic meanings of tarot cards through an interactive three-card reading experience.
 
-Built with React and Vite, the application combines traditional tarot interpretations with a modern web interface, offering users a space for self-reflection, introspection, and personal exploration.
+
+Three-Card Arcana is a full-stack, AI-powered tarot reading web application that combines traditional three-card interpretations with personalized AI-generated insights. Built with React, Vite, and Tailwind CSS, it offers an interactive space for self-reflection, introspection, and personal exploration.
+
+
+
+[![Live Demo](https://img.shields.io/badge/Live-Demo-d4af77)](https://three-card-arcana.vercel.app/)
+
+![React](https://img.shields.io/badge/React-Frontend-61DAFB)
+
+![Vercel](https://img.shields.io/badge/Vercel-Deployed-black)
+
+![Status](https://img.shields.io/badge/Status-Completed-success)
+
+
 
 ## 🌐 Live Demo
 
+
+
 **[Visit Three-Card Arcana](https://three-card-arcana.vercel.app/)**
+
+
 
 ## 📖 About the Project
 
-Three-Card Arcana was developed as a personal project to explore modern frontend development using React while creating an engaging digital tarot reading experience.
 
-The application randomly draws three tarot cards and presents their meanings based on their orientation and position within the reading.
 
-The traditional three-card spread represents:
+Three-Card Arcana began as a personal project to learn React and evolved into a complete web application featuring independent traditional and AI-powered reading engines, serverless APIs, persistent application state, distributed rate limiting, and automated testing.
 
-| Position | Description                                                           |
-| -------- | --------------------------------------------------------------------- |
-| Past     | Previous experiences and influences that shape the present situation. |
-| Present  | Current circumstances, challenges, and opportunities.                 |
-| Future   | Potential outcomes, possibilities, and directions.                    |
 
-The application is intended for entertainment and personal reflection rather than predicting future events.
+
+The application randomly draws three unique cards from a 78-card tarot deck and interprets their orientations and positions.
+
+
+
+| Position | Description |
+
+| --- | --- |
+
+| Past | Previous experiences and influences that shape the present. |
+
+| Present | Current circumstances, challenges, and opportunities. |
+
+| Future | Possible directions and themes for reflection, rather than factual predictions. |
+
+
 
 ## ✨ Features
 
-- Interactive three-card tarot readings.
-- Randomized tarot card selection.
-- Upright and reversed card orientations.
-- Tarot card meanings and interpretations.
-- Position-based tarot readings.
-- Responsive user interface.
-- Modern tarot-inspired visual design.
-- Reusable React components.
-- Automated testing and code quality checks.
-- Production deployment through Vercel.
+
+
+### Traditional Tarot Readings
+
+
+
+- Randomized three-card spreads using a 78-card deck.
+
+- Upright and reversed orientations with corresponding meanings.
+
+- Position-based interpretations, spread analysis, summaries, and guidance.
+
+- External tarot data API with a bundled local deck fallback.
+
+
+
+### AI-Powered Readings
+
+
+
+- Optional personalized interpretations powered by Groq and GPT-OSS 20B.
+
+- General, love, career, finances, and personal growth categories.
+
+- Optional questions for contextual interpretations.
+
+- Structured summaries, practical guidance, and reflection questions.
+
+- Server-side prompt engineering using trusted card meanings and Zod validation.
+
+- Loading indicators, cancellation, error feedback, caching, and cooldown handling.
+
+- Traditional readings remain available when AI generation is unavailable.
+
+
+
+### User Experience and Persistence
+
+
+
+- Responsive tarot-inspired interface with a single face-down card before drawing.
+
+- Automatic scrolling to the revealed spread after drawing.
+
+- Direct navigation to traditional and AI readings, especially on mobile.
+
+- Reading history, restoration, and persistent preferences using LocalStorage.
+
+- Copy and share reading actions.
+
+- Accessible controls, keyboard navigation, and reduced-motion support.
+
+
+
+### Security and Reliability
+
+
+
+- Server-side protection of API credentials.
+
+- Request validation and structured response validation.
+
+- Distributed per-client and application-wide rate limiting using Upstash Redis.
+
+- Request size limits, timeouts, and graceful error handling.
+
+- Automated unit, integration, and browser tests with continuous integration.
+
+
 
 ## 🛠️ Tech Stack
 
-| Technology   | Purpose                              |
-| ------------ | ------------------------------------ |
-| React        | Component-based frontend development |
-| Vite         | Development server and build tool    |
-| JavaScript   | Application logic and functionality  |
-| HTML5        | Application structure                |
-| CSS3         | Styling and responsive layouts       |
-| Lucide React | User interface icons                 |
-| ESLint       | Code quality and static analysis     |
-| npm          | Dependency management                |
-| Git          | Version control                      |
-| GitHub       | Source code hosting                  |
-| Vercel       | Production hosting and deployment    |
+
+
+| Technology | Purpose |
+
+| --- | --- |
+
+| React | Component-based frontend development |
+
+| Vite | Development server and production builds |
+
+| JavaScript | Frontend and backend application logic |
+
+| Tailwind CSS | Responsive styling |
+
+| Lucide React | Interface icons |
+
+| Context API / useReducer | Shared state management |
+
+| LocalStorage | Reading history, preferences, and caching |
+
+| Tarot API | Tarot card data |
+
+| Vercel Functions | Serverless backend |
+
+| GroqCloud / GPT-OSS 20B | AI-generated interpretations |
+
+| Zod | Structured data validation |
+
+| Upstash Redis | Distributed rate limiting |
+
+| Vitest | Unit and integration testing |
+
+| React Testing Library | Component testing |
+
+| Playwright | Desktop and mobile browser testing |
+
+| ESLint | Static analysis and code quality |
+
+| npm | Dependency management |
+
+| Git / GitHub | Version control and source hosting |
+
+| GitHub Actions | Continuous integration |
+
+| Vercel | Production hosting and deployment |
+
+
 
 ## 🚀 Getting Started
 
-Follow these instructions to run the project locally.
+
 
 ### Prerequisites
 
-Make sure the following tools are installed:
 
-- Node.js
-- npm
-- Git
 
-A code editor such as Visual Studio Code is recommended.
+- Node.js 22 (recommended to match CI)
+
+- npm and Git
+
+- Visual Studio Code or another code editor
+
+- Vercel CLI for full-stack local development
+
+- Groq and Upstash accounts for live AI generation
+
+
 
 ### Installation
 
-1. Clone the repository:
 
-   ```bash
-   git clone https://github.com/EricJohnPena/three-card-arcana.git
-   ```
 
-2. Navigate to the project directory:
+```bash
 
-   ```bash
-   cd three-card-arcana
-   ```
+git clone https://github.com/EricJohnPena/three-card-arcana.git
 
-3. Install the project dependencies:
+cd three-card-arcana
 
-   ```bash
-   npm install
-   ```
+npm ci
 
-4. Start the development server:
+```
 
-   ```bash
-   npm run dev
-   ```
 
-5. Open the local development URL displayed in your terminal.
 
-   The default Vite development URL is:
+Start the frontend development server:
 
-   ```text
-   http://localhost:5173
-   ```
 
-## 📜 Available Scripts
 
-| Command           | Description                                        |
-| ----------------- | -------------------------------------------------- |
-| `npm install`     | Installs project dependencies                      |
-| `npm run dev`     | Starts the local development server                |
-| `npm run build`   | Generates a production-ready build                 |
-| `npm run preview` | Previews the production build locally              |
-| `npm run lint`    | Checks the source code for linting issues          |
-| `npm run test`    | Runs automated tests                               |
-| `npm run check`   | Runs linting, testing, and production build checks |
+```bash
+
+npm run dev
+
+```
+
+
+
+Open `http://localhost:5173` or the URL displayed in your terminal. Traditional readings can be developed without live AI credentials. Vite alone does not execute the Vercel serverless API.
+
+
+
+### Environment Variables
+
+
+
+Copy `.env.example` to `.env` and configure the following variables:
+
+
+
+```dotenv
+
+VITE_TAROT_API_URL=https://tarotapi.dev/api/v1
+
+GROQ_API_KEY=
+
+GROQ_MODEL=openai/gpt-oss-20b
+
+AI_ENABLED=false
+
+UPSTASH_REDIS_REST_URL=
+
+UPSTASH_REDIS_REST_TOKEN=
+
+RATE_LIMIT_NAMESPACE=three-card-arcana:development
+
+RATE_LIMIT_IP_SECRET=
+
+```
+
+
+
+| Variable | Description |
+
+| --- | --- |
+
+| `VITE_TAROT_API_URL` | Public tarot data API base URL |
+
+| `GROQ_API_KEY` | Private Groq API credential |
+
+| `GROQ_MODEL` | AI model identifier |
+
+| `AI_ENABLED` | Enables live AI generation when set to `true` |
+
+| `UPSTASH_REDIS_REST_URL` | Redis REST endpoint |
+
+| `UPSTASH_REDIS_REST_TOKEN` | Private Redis credential |
+
+| `RATE_LIMIT_NAMESPACE` | Environment-specific Redis key namespace |
+
+| `RATE_LIMIT_IP_SECRET` | Private secret used to hash client identifiers |
+
+
+
+Never commit private environment files or expose credentials through variables prefixed with `VITE_`. Keep `.env.example` free of actual secrets.
+
+
+
+### Full-Stack Development
+
+
+
+Install and configure the Vercel CLI:
+
+
+
+```bash
+
+npm install -g vercel
+
+vercel login
+
+vercel link
+
+npm run dev:full
+
+```
+
+
+
+Open `http://localhost:3000` or the URL shown by Vercel. To enable live AI, configure valid Groq and Redis credentials and set `AI_ENABLED=true`. Restart the development server after changing environment variables.
+
+
+
+## 📋 Available Scripts
+
+
+
+| Command | Description |
+
+| --- | --- |
+
+| `npm ci` | Installs dependencies from the lockfile |
+
+| `npm run dev` | Starts the Vite development server |
+
+| `npm run dev:full` | Starts frontend and serverless backend development |
+
+| `npm run build` | Generates the production build |
+
+| `npm run preview` | Previews the frontend production build |
+
+| `npm run lint` | Runs ESLint |
+
+| `npm run test` | Runs unit and integration tests |
+
+| `npm run test:watch` | Runs tests in watch mode |
+
+| `npm run test:coverage` | Generates test coverage reports |
+
+| `npm run test:e2e` | Builds the app and runs browser tests |
+
+| `npm run test:e2e:ui` | Opens the interactive Playwright runner |
+
+| `npm run test:e2e:headed` | Runs browser tests with visible browsers |
+
+| `npm run test:e2e:report` | Opens the Playwright HTML report |
+
+| `npm run check` | Runs linting, tests, and production build |
+
+| `npm run check:full` | Runs project checks and browser tests |
+
+
 
 ## 🃏 How It Works
 
-1. The user starts a tarot reading.
-2. Three tarot cards are randomly selected.
-3. Each card is assigned an upright or reversed orientation.
-4. The cards are associated with their respective spread positions.
-5. The application displays the corresponding card meanings and interpretations.
-6. The user reflects on the reading or starts another one.
+
+
+1. The application loads the tarot deck from the external API or local fallback.
+
+2. The user draws three unique cards, each assigned a spread position and orientation.
+
+3. The traditional reading engine generates interpretations and a combined summary.
+
+4. The user can optionally select an AI reading category and enter a question.
+
+5. The backend validates the request, checks quotas, and builds a prompt using trusted card data.
+
+6. Groq generates an interpretation, which is validated before being returned to the frontend.
+
+7. The user can reflect on, copy, share, or revisit their reading through history.
+
+
 
 ## 🏗️ Application Architecture
 
-The application follows a component-based architecture that separates user interface elements, application logic, tarot data, and styling.
 
-The main areas of responsibility include:
 
-- **Components** — Reusable user interface elements.
-- **Application state** — Manages the current reading and user interactions.
-- **Tarot data** — Provides card information and symbolic meanings.
-- **Reading logic** — Handles random card selection and orientation.
-- **Styling** — Defines the application's visual identity and responsive behavior.
-- **Testing** — Verifies application logic and expected behavior.
+```mermaid
 
-This separation helps improve readability, maintainability, and future extensibility.
+flowchart TD
+
+    UI[React interface] --> State[Context API and reducer]
+
+    State --> Storage[LocalStorage]
+
+    UI --> Deck[Tarot deck service]
+
+    Deck --> API[Tarot API]
+
+    Deck --> Local[Bundled deck fallback]
+
+    UI --> Traditional[Traditional reading engine]
+
+    UI --> AI[AI reading service]
+
+    AI --> Function[Vercel serverless API]
+
+    Function --> Validation[Request validation]
+
+    Validation --> Limits[Rate limiting]
+
+    Limits <--> Redis[Upstash Redis]
+
+    Limits --> Prompt[Trusted deck and prompt engine]
+
+    Prompt --> Groq[Groq AI]
+
+    Groq --> Schema[Zod response validation]
+
+    Schema --> UI
+
+```
+
+
+
+### Project Structure
+
+
+
+```text
+
+three-card-arcana/
+
+├── .github/workflows/    # Continuous integration
+
+├── api/                  # Vercel serverless endpoints
+
+├── e2e/                  # Playwright browser tests
+
+├── public/               # Static assets and card artwork
+
+├── server/               # AI services, prompts, validation, security
+
+├── src/
+
+│   ├── components/       # Reusable interface components
+
+│   ├── constants/        # Application configuration
+
+│   ├── context/          # Shared application state
+
+│   ├── data/             # Local tarot dataset
+
+│   ├── hooks/            # Custom React hooks
+
+│   ├── schemas/          # Response validation
+
+│   ├── services/         # API and persistence services
+
+│   ├── utils/            # Drawing and interpretation logic
+
+│   └── test/             # Test setup and helpers
+
+├── .env.example
+
+├── playwright.config.js
+
+├── vite.config.js
+
+├── package.json
+
+└── README.md
+
+```
+
+
+
+The traditional engine runs independently of the AI backend, keeping the core experience available during provider outages or quota exhaustion.
+
+
+
+## 🔌 API Reference
+
+
+
+| Method | Endpoint | Purpose |
+
+| --- | --- | --- |
+
+| GET | `/api/health` | Checks backend availability |
+
+| POST | `/api/generate-reading` | Generates a personalized interpretation |
+
+
+
+The generation endpoint accepts JSON containing a supported category, an optional question of up to 300 characters, and exactly three unique cards in Past, Present, Future order. Each card includes its ID, name, position, orientation, and meaning. The server resolves trusted meanings for live AI generation.
+
+
+
+Example successful response (illustrative):
+
+
+
+```json
+
+{
+
+  "success": true,
+
+  "data": {
+
+    "title": "A Path Toward Renewal",
+
+    "summary": "Your spread invites reflection on past experiences and present choices, while encouraging an open-minded approach to future possibilities.",
+
+    "guidance": "Consider one practical step that supports your personal growth.",
+
+    "reflectionQuestion": "What pattern are you ready to reconsider?",
+
+    "category": "general",
+
+    "source": "ai"
+
+  }
+
+}
+
+```
+
+
+
+Errors use a structured response containing an error code and message. Rate-limited requests return HTTP 429 and retry information when available. The health endpoint confirms function availability, not necessarily the health of every external dependency.
+
+
 
 ## 🧪 Testing and Code Quality
 
-The project includes automated tests and linting to help maintain consistent code quality and reliable application behavior.
 
-Run the tests:
+
+The project uses Vitest and React Testing Library for unit and integration tests, and Playwright for desktop and mobile browser workflows. Automated browser tests mock external API responses to avoid consuming live AI quotas.
+
+
 
 ```bash
+
 npm run test
-```
 
-Check for linting issues:
+npm run test:coverage
 
-```bash
 npm run lint
+
+npx playwright install chromium
+
+npm run test:e2e
+
+npm run check:full
+
 ```
 
-Run all project verification checks:
 
-```bash
-npm run check
-```
 
-The verification command runs linting, automated tests, and the production build.
+GitHub Actions runs automated quality checks and browser tests as part of continuous integration. Live backend integrations are verified separately through deployment smoke tests.
+
+
+
+### Release Quality Results
+
+
+
+Reported Lighthouse results from the final project verification:
+
+
+
+| Category | Score |
+
+| --- | ---: |
+
+| Performance | 96/100 |
+
+| Accessibility | 96/100 |
+
+| Best Practices | 100/100 |
+
+| SEO | 92/100 |
+
+
+
+The final release verification also recorded passing lint, unit and integration tests, production build, and desktop and mobile browser tests. Lighthouse results are point-in-time measurements and may vary across devices and deployments.
+
+
+
+## 🔒 Security and Privacy
+
+
+
+- Groq and Redis credentials are restricted to the backend.
+
+- Server-side validation checks request size, card identifiers, positions, orientations, and question length.
+
+- Redis-backed quotas limit individual and application-wide AI usage.
+
+- Rate limiter failures prevent live AI generation rather than bypassing quota protection.
+
+- AI responses are validated and rendered as text.
+
+- Reading history and preferences are stored locally in the browser; there is no account-based cloud synchronization.
+
+- AI requests may transmit the selected cards, category, and optional question to an external AI provider.
+
+- Client identifiers may be processed for abuse prevention and rate limiting.
+
+- Users should avoid entering confidential or sensitive personal information and can manage locally saved history through the application or browser settings.
+
+
+
+AI availability is subject to provider quotas and service availability. Local storage is not an encrypted private journal, and rate limiting reduces abuse risks without eliminating them.
+
+
 
 ## 📦 Production Build
 
-To generate a production-ready version of the application:
+
 
 ```bash
+
 npm run build
-```
 
-The generated files are placed in the `dist` directory.
-
-To preview the production build locally:
-
-```bash
 npm run preview
+
 ```
+
+
+
+The frontend build is generated in `dist/`. The preview command serves the frontend only; use Vercel development or a deployed environment to verify serverless endpoints.
+
+
 
 ## ☁️ Deployment
 
-Three-Card Arcana is deployed using Vercel.
 
-| Configuration    | Value           |
-| ---------------- | --------------- |
-| Framework        | Vite            |
-| Install Command  | `npm install`   |
-| Build Command    | `npm run build` |
-| Output Directory | `dist`          |
 
-Production website:
+Three-Card Arcana is hosted on Vercel with serverless functions for AI generation.
 
-https://three-card-arcana.vercel.app/
+
+
+| Configuration | Value |
+
+| --- | --- |
+
+| Framework | Vite |
+
+| Install command | `npm ci` |
+
+| Build command | `npm run build` |
+
+| Output directory | `dist` |
+
+| Production branch | `main` |
+
+
+
+Configure environment variables in the Vercel dashboard for Development, Preview, and Production as appropriate. Use distinct rate-limit namespaces, such as `three-card-arcana:preview` and `three-card-arcana:production`, and separate credentials where possible.
+
+
+
+Deploy with live AI initially disabled, verify the traditional reading experience and backend configuration, then enable live AI and redeploy. Monitor Vercel, Groq, and Upstash usage after release. If live AI encounters serious issues, disable it and redeploy while investigating.
+
+
+
+**Production website:** https://three-card-arcana.vercel.app/
+
+
 
 ## 🎯 Project Objectives
 
-This project was created to develop practical experience in:
 
-- React fundamentals and component-based development.
-- State management and React hooks.
-- JavaScript application logic.
-- Conditional rendering and event handling.
-- Reusable component design.
-- Responsive web development.
-- Automated testing and debugging.
-- Git and GitHub workflows.
-- Production builds and deployment.
-- Maintaining a complete frontend application.
+
+This project was developed to gain practical experience in:
+
+
+
+- React components, hooks, reducers, and shared state management.
+
+- Responsive and accessible user interface development.
+
+- REST API integration and serverless backend architecture.
+
+- AI integration, prompt engineering, and structured response validation.
+
+- Browser persistence, caching, and graceful fallback mechanisms.
+
+- Secure credential management and distributed rate limiting.
+
+- Automated testing, debugging, and continuous integration.
+
+- Git workflows, production deployment, and application maintenance.
+
+
 
 ## 🔮 Future Improvements
 
-Potential enhancements for future versions include:
 
-- Additional tarot spread configurations.
-- Personalized reading questions.
-- Reading history and saved readings.
-- Daily tarot card readings.
+
+Possible enhancements for future releases include:
+
+
+
+- Daily single-card readings and additional spread configurations.
+
 - Searchable tarot card encyclopedia.
+
+- Personal reading journal.
+
 - Additional card decks and visual themes.
-- Enhanced animations and transitions.
-- Multilingual support.
+
+- Multilingual interpretations.
+
 - Progressive Web App (PWA) support.
 
-These features represent possible future enhancements and are not required for the current release.
+- Shareable reading images.
+
+- Optional user accounts and cloud-synchronized history.
+
+
+
+These are potential enhancements, not unfinished requirements of the completed project.
+
+
 
 ## 🤝 Contributing
 
+
+
 Suggestions, feedback, and bug reports are welcome.
 
-To contribute:
+
 
 1. Fork the repository.
+
 2. Create a feature branch.
-3. Implement your changes.
-4. Run the project verification checks.
+
+3. Implement and test your changes.
+
+4. Run `npm run check:full`.
+
 5. Commit and push your changes.
-6. Open a pull request.
+
+6. Open a pull request describing the changes.
+
+
+
+Do not include API credentials, private questions, or other sensitive information in issues or pull requests.
+
+
 
 ## ⚠️ Disclaimer
 
-Three-Card Arcana is intended for entertainment, educational purposes, and personal reflection.
 
-Tarot readings should not be considered factual predictions or substitutes for professional medical, legal, financial, or psychological advice.
 
-Users are encouraged to exercise their own judgment when interpreting readings and making personal decisions.
+Three-Card Arcana is intended for entertainment, educational purposes, and personal reflection. Traditional and AI-generated interpretations are not factual predictions and do not replace professional medical, legal, financial, or psychological advice. AI-generated content may be inaccurate or inappropriate. Users are encouraged to exercise their own judgment when making personal decisions.
+
+
 
 ## 👨‍💻 Author
 
+
+
 **Eric John Pena**
 
+
+
 - GitHub: [EricJohnPena](https://github.com/EricJohnPena)
+
 - Project: [Three-Card Arcana](https://github.com/EricJohnPena/three-card-arcana)
-- Live Website: [three-card-arcana.vercel.app](https://three-card-arcana.vercel.app/)
+
+- Live website: [three-card-arcana.vercel.app](https://three-card-arcana.vercel.app/)
+
+
 
 ## 🙏 Acknowledgments
 
-- React and the open-source development community.
-- Vite for the frontend development tooling.
-- Lucide for the icon library.
-- Vercel for application hosting.
-- The tarot traditions that inspired the application's concept.
+
+
+- [React](https://react.dev/) and the open-source development community.
+
+- [Vite](https://vite.dev/) for frontend tooling.
+
+- [Tailwind CSS](https://tailwindcss.com/) and [Lucide](https://lucide.dev/) for interface development.
+
+- [Tarot API](https://tarotapi.dev/) for tarot card data.
+
+- [Groq](https://groq.com/) for AI inference and [Upstash](https://upstash.com/) for Redis infrastructure.
+
+- [Zod](https://zod.dev/), [Vitest](https://vitest.dev/), [Testing Library](https://testing-library.com/), and [Playwright](https://playwright.dev/) for validation and testing.
+
+- [Vercel](https://vercel.com/) and GitHub for hosting and development workflows.
+
+- The tarot traditions and artwork that inspired the application.
+
+
+
+## 📄 Licensing and Attribution
+
+
+
+Refer to the repository's license, if provided, for source-code usage terms. Tarot datasets and card artwork may be subject to separate licensing and attribution requirements; consult their original sources before redistribution.
+
+
 
 ---
 
-_Explore the past, understand the present, and reflect on the possibilities of the future._
+
+
+*Explore the past, understand the present, and reflect on the possibilities of the future.*
+
+
 
 **Three-Card Arcana — Every card tells a story.**
